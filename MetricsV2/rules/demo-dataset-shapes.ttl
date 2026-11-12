@@ -1,0 +1,53 @@
+# =============================================================================
+# DEMONSTRATION SHACL RULE SET - NOT OFFICIAL BFS VALIDATION RULES
+# Illustrative constraints used to exercise the MetricsV2 pipeline end-to-end.
+# Each named property shape (mq:<rule-id>) is reported as one rule:
+#   sh:name -> property name, sh:message -> failure message, sh:description -> pass message
+# =============================================================================
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix mq:   <https://metrics.example.org/demo/rules#> .
+
+mq:DemoRuleSet a owl:Ontology ;
+    owl:versionInfo "demo-1.0" ;
+    rdfs:comment "Demonstration metadata quality rules. Not an official BFS rule set." .
+
+mq:DatasetShape a sh:NodeShape ;
+    sh:targetClass dcat:Dataset ;
+    sh:property mq:identifier-required , mq:title-required , mq:description-required , mq:publisher-required ,
+                mq:accessUrl-required , mq:accessUrl-valid-http , mq:issued-date-format , mq:modified-date-format .
+
+mq:identifier-required a sh:PropertyShape ; sh:path dct:identifier ; sh:name "datasetId" ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ;
+    sh:message "Dataset identifier is missing or not unique" ; sh:description "Dataset identifier is present" .
+
+mq:title-required a sh:PropertyShape ; sh:path dct:title ; sh:name "title" ;
+    sh:minCount 1 ; sh:minLength 1 ;
+    sh:message "Title is missing" ; sh:description "Title is present" .
+
+mq:description-required a sh:PropertyShape ; sh:path dct:description ; sh:name "description" ;
+    sh:minCount 1 ; sh:minLength 1 ;
+    sh:message "Description is missing" ; sh:description "Description is present" .
+
+mq:publisher-required a sh:PropertyShape ; sh:path dct:publisher ; sh:name "publisher" ;
+    sh:minCount 1 ; sh:minLength 1 ;
+    sh:message "Publisher is missing" ; sh:description "Publisher is present" .
+
+mq:accessUrl-required a sh:PropertyShape ; sh:path dcat:accessURL ; sh:name "accessUrl" ;
+    sh:minCount 1 ;
+    sh:message "Access URL is missing" ; sh:description "Access URL is present" .
+
+mq:accessUrl-valid-http a sh:PropertyShape ; sh:path dcat:accessURL ; sh:name "accessUrl" ;
+    sh:pattern "^https?://[A-Za-z0-9.\\-]+(:[0-9]+)?([/?#][^\\s]*)?$" ;
+    sh:message "Access URL is not a valid absolute HTTP(S) URI" ; sh:description "Access URL is a valid absolute HTTP(S) URI (or absent)" .
+
+mq:issued-date-format a sh:PropertyShape ; sh:path dct:issued ; sh:name "issued" ;
+    sh:maxCount 1 ; sh:pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})?)?$" ;
+    sh:message "Issued date is not in ISO 8601 format (YYYY-MM-DD or date-time)" ; sh:description "Issued date uses an accepted format (or is absent)" .
+
+mq:modified-date-format a sh:PropertyShape ; sh:path dct:modified ; sh:name "modified" ;
+    sh:maxCount 1 ; sh:pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})?)?$" ;
+    sh:message "Modified date is not in ISO 8601 format (YYYY-MM-DD or date-time)" ; sh:description "Modified date uses an accepted format (or is absent)" .

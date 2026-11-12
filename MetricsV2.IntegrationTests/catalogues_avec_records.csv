@@ -1,0 +1,38 @@
+﻿organisation;catalogue_id;identifiant_organisation;records_premiere_page;url
+Administration fédérale des finances (AFF);b065721e-42bd-4604-8349-d6b3d20bd0aa;CH_EFV;7;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/b065721e-42bd-4604-8349-d6b3d20bd0aa/records
+Agroscope;2e924843-c4bd-4a8e-a9ad-0e7d2ab7a205;CH_AGROSCOPE;20;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/2e924843-c4bd-4a8e-a9ad-0e7d2ab7a205/records
+Bibliothèque Am Guisanplatz (BiG);019eff58-fa97-7618-bab2-5ee628edd090;CH_VBS_GS-VBS_BIG;4;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/019eff58-fa97-7618-bab2-5ee628edd090/records
+Bibliothèque nationale suisse (BN);950e523a-8f5c-42dc-b512-6d2e402e4ab0;CH_NABIBL;14;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/950e523a-8f5c-42dc-b512-6d2e402e4ab0/records
+Canton Berne;e9bc40db-2f4c-42e9-aa0a-e465d75d1657;CH_KT_BERN;22;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/e9bc40db-2f4c-42e9-aa0a-e465d75d1657/records
+Chancellerie d'État  (LU);fcea42ac-2a69-4fee-a706-0c1108ef774a;CH_KT_LUZERN_STAATSKANZLEI;1;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/fcea42ac-2a69-4fee-a706-0c1108ef774a/records
+Commission fédérale des maisons de jeu (CFMJ);29363393-91ae-4d71-8d1d-9981aa35003c;CH_ESBK;1;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/29363393-91ae-4d71-8d1d-9981aa35003c/records
+Conférence des achats de la Confédération (CA);5cf4740d-7561-4e41-a503-ef35f18078b2;CH_BKB;5;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/5cf4740d-7561-4e41-a503-ef35f18078b2/records
+Contrôle fédéral des finances (CDF);57e4d7ba-d6d1-498e-997e-858252a31e0b;CH_EFK;2;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/57e4d7ba-d6d1-498e-997e-858252a31e0b/records
+Direction du développement et de la coopération (DDC);3a7e99d6-d286-4b83-a44d-d0cd6aa61899;CH_DEZA;2;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/3a7e99d6-d286-4b83-a44d-d0cd6aa61899/records
+ETH-Bibliothek;382d8b21-e36b-4c00-b6b7-764ade6d1219;CH_ETH_LIB;16;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/382d8b21-e36b-4c00-b6b7-764ade6d1219/records
+FONDATION MODUS (GE);ea592919-4ea4-4164-86d2-ecac8cbe88c6;CH_GE_FONDATIONMODUS;1;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/ea592919-4ea4-4164-86d2-ecac8cbe88c6/records
+Fonds national suisse de la recherche scientifique (FNS);7878b21e-0ebc-45f2-ae11-ebe27829da4e;CH_SNF;2;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/7878b21e-0ebc-45f2-ae11-ebe27829da4e/records
+I14Y Test Organisation_fr;66ccda4a-072b-4a2b-b0b8-2d24e321f33f;i14y-test-organisation;10;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/66ccda4a-072b-4a2b-b0b8-2d24e321f33f/records
+Institut suisse des produits thérapeutiques Swissmedic;21fec2c4-4e41-4ec4-8819-3aa286c73ee2;CH_Swissmedic;7;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/21fec2c4-4e41-4ec4-8819-3aa286c73ee2/records
+Lustat Statistik Luzern (LU);01a013a4-d262-77d5-afa0-3b1cc23b482b;CH_KT_LUZERN_LUSTAT;7;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/01a013a4-d262-77d5-afa0-3b1cc23b482b/records
+Musée national suisse (MNS);fc475d99-eda9-4a29-b64b-7e90cf008c41;CH_SNM;13;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/fc475d99-eda9-4a29-b64b-7e90cf008c41/records
+Office cantonal de la durabilité et du climat (VD);f351e001-d177-456e-86a0-6f0b0d92a0de;CH_VD_OCDC;1;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/f351e001-d177-456e-86a0-6f0b0d92a0de/records
+Office fédéral de l'agriculture (OFAG);3ad85cf8-3181-40ab-86fd-8d67e457c903;CH_BLW;4;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/3ad85cf8-3181-40ab-86fd-8d67e457c903/records
+Office fédéral de l'environnement (OFEV);8c907021-5ade-494e-9b57-0aeb97999393;CH_BAFU;7;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/8c907021-5ade-494e-9b57-0aeb97999393/records
+Office fédéral de l'énergie (OFEN);d10a948b-6505-49e2-a2e3-77ffaea054c7;CH_BFE;63;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/d10a948b-6505-49e2-a2e3-77ffaea054c7/records
+Office fédéral de la communication (OFCOM);e74a6158-4410-498d-a2cb-22da918b7b8a;CH_BAKOM;40;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/e74a6158-4410-498d-a2cb-22da918b7b8a/records
+Office fédéral de la douane et de la sécurité des frontières (OFDF);3fef7702-9c95-4261-9cce-cc6106c96f0a;CH_BAZG;28;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/3fef7702-9c95-4261-9cce-cc6106c96f0a/records
+Office fédéral de la santé publique (OFSP);72f6b7fa-a5c9-48e5-af1b-3346dc6740a3;CH_BAG;3;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/72f6b7fa-a5c9-48e5-af1b-3346dc6740a3/records
+Office fédéral des routes (OFROU);2e5974fa-d6d9-40ae-9482-21c6566def17;CH_ASTRA;1;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/2e5974fa-d6d9-40ae-9482-21c6566def17/records
+Office fédéral des transports (OFT);a142cde5-1408-45f3-b078-50aa7033e3a6;CH_BAV;6;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/a142cde5-1408-45f3-b078-50aa7033e3a6/records
+Office fédéral du service civil (CIVI);6edc24ef-2a05-49db-a8ec-25eb5b1d3ed6;CH_ZIVI;4;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/6edc24ef-2a05-49db-a8ec-25eb5b1d3ed6/records
+OpenParlData.ch;7d8e3787-3197-44b4-9520-f470ff1e91ed;CH_OPENPARLDATA;3;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/7d8e3787-3197-44b4-9520-f470ff1e91ed/records
+Réseau de compétences en intelligence artificielle (CNAI);009cacfc-19d5-48b9-a4a2-3da6b8549c25;CH_CNAI;2;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/009cacfc-19d5-48b9-a4a2-3da6b8549c25/records
+Secrétariat d'État à la formation, à la recherche et à l'innovation (SEFRI);8c2a8366-425a-40a2-97c4-ad31f06773dc;CH_SBFI;1;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/8c2a8366-425a-40a2-97c4-ad31f06773dc/records
+Secrétariat d'État à Migration (SEM);7f42e4e5-e8eb-49ae-9dad-5a1dc9fd4152;CH_SEM;119;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/7f42e4e5-e8eb-49ae-9dad-5a1dc9fd4152/records
+Section Politique, culture, médias (POKU) de l'Office fédéral de la statistique (OFS);d2efb00c-4779-433c-8ece-68233b3c2984;CH_BFS_POKU;4;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/d2efb00c-4779-433c-8ece-68233b3c2984/records
+Service des Finances (LU);019ef96e-1ce0-79bc-87f7-923245ef65c5;CH_KT_LUZERN_FINANZEN;1;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/019ef96e-1ce0-79bc-87f7-923245ef65c5/records
+Service immobilier  (LU);504f1026-e801-4d72-98e3-f2d6bf2b9b3b;CH_KT_LUZERN_IMMOBILIEN;2;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/504f1026-e801-4d72-98e3-f2d6bf2b9b3b/records
+Service Surveillance de la correspondance par poste et télécommunication (SCPT);aeeb8487-c9c0-42ab-ba44-0340fd104b09;CH_UEPF;4;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/aeeb8487-c9c0-42ab-ba44-0340fd104b09/records
+Swiss eMobility;e601f859-ed9d-49d6-9a33-f1da3f20e3c7;CH_SWISS_EMOBILITY;1;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/e601f859-ed9d-49d6-9a33-f1da3f20e3c7/records
+Swiss Fintech Innovations;9e0e940d-0815-4901-9625-b6a00604485e;CH_SFTI;7;https://core.i14y.c.bfs.admin.ch/api/DcatCatalogs/9e0e940d-0815-4901-9625-b6a00604485e/records

@@ -1,3 +1,7 @@
 <Solution>
-  <Project Path="metricsV2/metricsV2.csproj" />
+  <Project Path="MetricsV2.Core/MetricsV2.Core.csproj" />
+  <Project Path="MetricsV2.Infrastructure/MetricsV2.Infrastructure.csproj" />
+  <Project Path="MetricsV2.IntegrationTests/MetricsV2.IntegrationTests.csproj" />
+  <Project Path="MetricsV2.UnitTests/MetricsV2.UnitTests.csproj" />
+  <Project Path="MetricsV2/MetricsV2.csproj" />
 </Solution>
