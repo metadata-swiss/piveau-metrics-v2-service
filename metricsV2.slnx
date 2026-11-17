@@ -1,7 +1,7 @@
 <Solution>
-  <Project Path="MetricsV2.Core/MetricsV2.Core.csproj" />
-  <Project Path="MetricsV2.Infrastructure/MetricsV2.Infrastructure.csproj" />
-  <Project Path="MetricsV2.IntegrationTests/MetricsV2.IntegrationTests.csproj" />
-  <Project Path="MetricsV2.UnitTests/MetricsV2.UnitTests.csproj" />
-  <Project Path="MetricsV2/MetricsV2.csproj" />
+  <Folder Name="/MetricsV2/">
+    <Project Path="Bfs.Iop.MetricsV2.Abstractions/Bfs.Iop.MetricsV2.Abstractions.csproj" Id="f4b19b04-7980-4052-beed-b95c1e0564a1" />
+    <Project Path="Bfs.Iop.MetricsV2.Business/Bfs.Iop.MetricsV2.Business.csproj" Id="ca908df4-ff00-4e07-a695-45cca1e44566" />
+    <Project Path="MetricsV2/MetricsV2.csproj" />
+  </Folder>
 </Solution>

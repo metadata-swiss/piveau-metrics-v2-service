@@ -1,4 +1,0 @@
-dataset_id,title,description,publisher,issued,modified,access_url
-dataset-001,Population by canton,"Permanent resident population, by canton and year",Swiss Federal Statistical Office (demo),2023-05-01,2024-01-15,https://data.example.org/datasets/population.csv
-dataset-002,"Housing statistics ""Gebäude""","Buildings and dwellings; multi-line
-description with quoted text",Swiss Federal Statistical Office (demo),2022-11-30,2024-02-01T10:15:00Z,https://data.example.org/datasets/housing.csv

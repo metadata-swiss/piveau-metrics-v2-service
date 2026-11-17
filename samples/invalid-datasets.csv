@@ -1,6 +1,0 @@
-dataset_id,title,description,publisher,issued,modified,access_url
-dataset-101,,Dataset without title,Demo Publisher,2023-01-01,,https://data.example.org/datasets/no-title.csv
-dataset-102,Bad URL and date,Description present,,01.02.2023,2023-13-45,ftp://files.example.org/data.csv
-dataset-103,Missing URL,Description present,Demo Publisher,2023-03-01,2023-04-01,
-,Row without identifier,Rejected at CSV level,Demo Publisher,2023-01-01,,https://data.example.org/x.csv
-dataset-104,Too few fields

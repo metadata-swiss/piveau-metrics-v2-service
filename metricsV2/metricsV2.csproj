@@ -5,11 +5,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MetricsV2.Core\MetricsV2.Core.csproj" />
-    <ProjectReference Include="..\MetricsV2.Infrastructure\MetricsV2.Infrastructure.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
     <PackageReference Include="Microsoft.OpenApi" Version="2.13.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
@@ -17,7 +12,10 @@
 
   <ItemGroup>
     <Folder Include="Properties\" />
-    <Folder Include="rules\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bfs.Iop.MetricsV2.Business\Bfs.Iop.MetricsV2.Business.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -25,11 +23,5 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Update="rules\**\*.ttl">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
 
 </Project>
