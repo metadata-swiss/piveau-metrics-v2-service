@@ -4,17 +4,6 @@ ASP.NET Core (.NET 10) Web API that scores the metadata quality of DCAT-AP **dis
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Client -->|multipart .rdf| API[POST /api/score-distribution]
-    API --> Scorer[DistributionScorer]
-    Scorer --> Parser[dotNetRDF RdfXmlParser]
-    Scorer --> Rules[DistributionRules]
-    Rules --> Vocab[IDistributionVocabularies]
-    Rules --> Http[IUrlAccessibilityChecker: HTTP HEAD]
-    Scorer --> Report[DistributionScoreReport JSON]
-```
-
 | Project | Responsibility |
 |---|---|
 | `Bfs.Iop.MetricsV2.Abstractions` | Contracts and models: `IDistributionScorer`, `IDistributionVocabularies`, `IUrlAccessibilityChecker`, `DistributionScoreReport`, `MetricDimension`, `DcatApImportance` |
