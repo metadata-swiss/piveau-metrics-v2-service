@@ -4,6 +4,9 @@
     <Project Path="Bfs.Iop.MetricsV2.Business/Bfs.Iop.MetricsV2.Business.csproj" Id="ca908df4-ff00-4e07-a695-45cca1e44566" />
     <Project Path="MetricsV2/MetricsV2.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/Bfs.Iop.MetricsV2.Business.Tests/Bfs.Iop.MetricsV2.Business.Tests.csproj" />
   </Folder>
