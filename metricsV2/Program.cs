@@ -1,1 +1,40 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+using Bfs.Iop.MetricsV2.Business.Distributions;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddSingleton<IDistributionVocabularies, DefaultDistributionVocabularies>();
+builder.Services.AddHttpClient<IUrlAccessibilityChecker, HttpHeadAccessibilityChecker>(c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddScoped<IDistributionScorer, DistributionScorer>();
+
+builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = c =>
+    c.ProblemDetails.Extensions["correlationId"] = c.HttpContext.TraceIdentifier);
+builder.Services.AddOpenApi(o => o.AddDocumentTransformer((doc, _, _) =>
+{
+    doc.Info.Title = "MetricsV2 Data Quality Assessment API";
+    doc.Info.Description = "Metadata quality assessment pipeline (DEMO rule set and DEMO scoring model - not official BFS metrics).";
+    doc.Info.Version = "v1";
+    return Task.CompletedTask;
+}));
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+app.MapOpenApi();
+app.UseSwaggerUI(o =>
+{
+    o.SwaggerEndpoint("/openapi/v1.json", "MetricsV2 v1");
+    o.RoutePrefix = "swagger";
+});
+
+app.MapControllers();
+
+app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+
+app.Run();
+
+public partial class Program;
+
