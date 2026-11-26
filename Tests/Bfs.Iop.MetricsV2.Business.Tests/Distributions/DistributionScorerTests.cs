@@ -52,7 +52,7 @@ internal sealed class DistributionScorerTests
     {
         // Arrange
         var checker = new FakeAccessibilityChecker(true);
-        var subject = new DistributionScorer(checker, new DefaultDistributionVocabularies());
+        var subject = new DistributionScorer(checker, new DefaultDistributionVocabulary());
         await using var stream = RdfHelper.ToStream(RdfHelper.EmptyDistributionRdf);
 
         // Act
@@ -117,5 +117,5 @@ internal sealed class DistributionScorerTests
     }
 
     private static DistributionScorer CreateSubject(bool accessible) =>
-        new(new FakeAccessibilityChecker(accessible), new DefaultDistributionVocabularies());
+        new(new FakeAccessibilityChecker(accessible), new DefaultDistributionVocabulary());
 }

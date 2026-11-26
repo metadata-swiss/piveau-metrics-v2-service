@@ -4,10 +4,10 @@ using Bfs.Iop.MetricsV2.Business.Distributions;
 
 namespace Bfs.Iop.MetricsV2.Business.Tests.Distributions;
 
-[TestFixture(TestOf = typeof(DefaultDistributionVocabularies))]
+[TestFixture(TestOf = typeof(DefaultDistributionVocabulary))]
 internal sealed class DefaultDistributionVocabulariesTests
 {
-    private readonly DefaultDistributionVocabularies _subject = new();
+    private readonly DefaultDistributionVocabulary _subject = new();
 
     [Test]
     public void Given_eu_csv_file_type_When_FindFileType_Then_entry_is_open_and_machine_readable()

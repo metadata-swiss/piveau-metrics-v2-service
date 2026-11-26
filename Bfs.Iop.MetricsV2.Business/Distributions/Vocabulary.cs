@@ -3,7 +3,7 @@ using Bfs.Iop.MetricsV2.Abstractions.Distributions;
 namespace Bfs.Iop.MetricsV2.Business.Distributions;
 
 /// <summary>Built-in snapshot of the vocabularies; replace it to load the full vocabularies.</summary>
-public sealed class DefaultDistributionVocabularies : IDistributionVocabularies
+public sealed class DefaultDistributionVocabulary : IDistributionVocabulary
 {
     public const string FileTypeBase = "http://publications.europa.eu/resource/authority/file-type/";
     public const string LicenceBase = "http://publications.europa.eu/resource/authority/licence/";

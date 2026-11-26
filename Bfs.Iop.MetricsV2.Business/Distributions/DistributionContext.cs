@@ -65,6 +65,8 @@ public sealed class DistributionContext
                             .Where(x => x.Length > 0));
                     }
                     break;
+                default:
+                    throw new NotSupportedException($"Node type '{node.GetType()}' is not supported.");
             }
         }
         return values;

@@ -1,4 +1,5 @@
 using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+using Bfs.Iop.MetricsV2.Business.Distributions.Rules;
 using VDS.RDF;
 using VDS.RDF.Parsing;
 
@@ -6,7 +7,7 @@ namespace Bfs.Iop.MetricsV2.Business.Distributions;
 
 public sealed class DistributionScorer(
     IUrlAccessibilityChecker accessibilityChecker,
-    IDistributionVocabularies vocabularies) : IDistributionScorer
+    IDistributionVocabulary vocabularies) : IDistributionScorer
 {
     public Task<DistributionScoreReport> ScoreAsync(Stream rdfXml, CancellationToken cancellationToken)
     {
@@ -39,9 +40,9 @@ public sealed class DistributionScorer(
             var results = new List<DistributionRuleResult>(DistributionRules.All.Count);
             foreach (var rule in DistributionRules.All)
             {
-                var (passed, detail) = await rule.Check(context, services, cancellationToken);
+                var outcome = await rule.EvaluateAsync(context, services, cancellationToken);
                 results.Add(new DistributionRuleResult(rule.Dimension, rule.Indicator, rule.Property, rule.Importance,
-                    rule.Weight, passed, passed ? rule.Weight : 0, detail));
+                    rule.Weight, outcome.Passed, outcome.Passed ? rule.Weight : 0, outcome.Detail));
             }
 
             scores.Add(new DistributionScore(context.Uri, results.Sum(r => r.Score), DistributionRules.MaxScore, results));

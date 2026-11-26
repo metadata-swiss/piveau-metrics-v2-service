@@ -1,4 +1,5 @@
 using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+using Bfs.Iop.MetricsV2.Business.Extensions;
 
 namespace Bfs.Iop.MetricsV2.Business.Distributions;
 
@@ -6,7 +7,7 @@ public sealed class HttpHeadAccessibilityChecker(HttpClient httpClient) : IUrlAc
 {
     public async Task<bool> IsAccessibleAsync(string url, CancellationToken cancellationToken)
     {
-        if (!UrlValidator.IsValidHttpUrl(url))
+        if (!url.IsValidHttpUrl())
         {
             return false;
         }
@@ -24,10 +25,3 @@ public sealed class HttpHeadAccessibilityChecker(HttpClient httpClient) : IUrlAc
     }
 }
 
-public static class UrlValidator
-{
-    public static bool IsValidHttpUrl(string? value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri)
-        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
-        && !string.IsNullOrWhiteSpace(uri.Host);
-}
