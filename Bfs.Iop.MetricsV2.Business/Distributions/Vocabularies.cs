@@ -52,7 +52,7 @@ public sealed class DefaultDistributionVocabularies : IDistributionVocabularies
         "image/png", "image/jpeg", "image/tiff", "image/gif", "image/svg+xml"
     };
 
-    public FileTypeEntry? FindFileType(string format)
+    public FileTypeEntry? TryFindFileType(string format)
     {
         if (!format.StartsWith(FileTypeBase, StringComparison.OrdinalIgnoreCase))
         {

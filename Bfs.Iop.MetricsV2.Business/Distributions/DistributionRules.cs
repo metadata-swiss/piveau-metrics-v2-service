@@ -101,7 +101,7 @@ public static class DistributionRules
         new(d, indicator, "dct:format", DcatApImportance.Recommended, weight, (ctx, s, _) =>
         {
             var entries = ctx.GetValues(Dct + "format")
-                .Select(s.Vocabularies.FindFileType)
+                .Select(s.Vocabularies.TryFindFileType)
                 .OfType<FileTypeEntry>()
                 .ToList();
 
