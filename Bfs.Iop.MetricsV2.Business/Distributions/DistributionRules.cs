@@ -16,7 +16,7 @@ public static class DistributionRules
         new PropertySetRule(MetricDimension.Findability, "Modification date", "dct:modified", DcatApImportance.Optional, 0.25, Dct + "modified"),
 
         // Accessibility
-        new ValidUrlRule(MetricDimension.Accessibility, "Access URL", "dcat:accessURL", DcatApImportance.Optional, 1.00, Dcat + "accessURL"),
+        new ValidUrlRule(MetricDimension.Accessibility, "Access URL", "dcat:accessURL", DcatApImportance.Mandatory, 1.00, Dcat + "accessURL"),
         new PropertySetRule(MetricDimension.Accessibility, "Format", "dct:format", DcatApImportance.Recommended, 0.50, Dct + "format"),
         new ReachableUrlRule(MetricDimension.Accessibility, "Access URL accessibility test", "dcat:accessURL", DcatApImportance.Optional, 0.25, Dcat + "accessURL"),
         new ValidUrlRule(MetricDimension.Accessibility, "Download URL", "dcat:downloadURL", DcatApImportance.Optional, 0.25, Dcat + "downloadURL"),
