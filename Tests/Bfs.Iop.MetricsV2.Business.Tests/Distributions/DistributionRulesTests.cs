@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+using Bfs.Iop.MetricsV2.Abstractions.Distributions.Enums;
 using Bfs.Iop.MetricsV2.Business.Distributions;
 
 namespace Bfs.Iop.MetricsV2.Business.Tests.Distributions;

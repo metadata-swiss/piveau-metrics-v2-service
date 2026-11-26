@@ -1,6 +1,7 @@
 using System.Net;
 using AwesomeAssertions;
 using Bfs.Iop.MetricsV2.Business.Distributions;
+using Bfs.Iop.MetricsV2.Business.Extensions;
 
 namespace Bfs.Iop.MetricsV2.Business.Tests.Distributions;
 
@@ -67,7 +68,7 @@ internal sealed class HttpHeadAccessibilityCheckerTests
     public void Given_value_When_IsValidHttpUrl_Then_result_is_expected(string? value, bool expected)
     {
         // Act
-        var result = UrlValidator.IsValidHttpUrl(value);
+        var result = value.IsValidHttpUrl();
 
         // Assert
         result.Should().Be(expected);

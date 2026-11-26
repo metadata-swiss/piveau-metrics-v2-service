@@ -4,16 +4,16 @@ using Bfs.Iop.MetricsV2.Business.Distributions;
 
 namespace Bfs.Iop.MetricsV2.Business.Tests.Distributions;
 
-[TestFixture(TestOf = typeof(DefaultDistributionVocabularies))]
+[TestFixture(TestOf = typeof(DefaultDistributionVocabulary))]
 internal sealed class DefaultDistributionVocabulariesTests
 {
-    private readonly DefaultDistributionVocabularies _subject = new();
+    private readonly DefaultDistributionVocabulary _subject = new();
 
     [Test]
     public void Given_eu_csv_file_type_When_FindFileType_Then_entry_is_open_and_machine_readable()
     {
         // Act
-        var result = _subject.FindFileType("http://publications.europa.eu/resource/authority/file-type/CSV");
+        var result = _subject.TryFindFileType("http://publications.europa.eu/resource/authority/file-type/CSV");
 
         // Assert
         using var _ = new AssertionScope();
@@ -27,7 +27,7 @@ internal sealed class DefaultDistributionVocabulariesTests
     public void Given_proprietary_file_type_When_FindFileType_Then_entry_is_proprietary()
     {
         // Act
-        var result = _subject.FindFileType("http://publications.europa.eu/resource/authority/file-type/XLS");
+        var result = _subject.TryFindFileType("http://publications.europa.eu/resource/authority/file-type/XLS");
 
         // Assert
         result!.NonProprietary.Should().BeFalse();
@@ -40,7 +40,7 @@ internal sealed class DefaultDistributionVocabulariesTests
     public void Given_value_outside_vocabulary_When_FindFileType_Then_null_is_returned(string format)
     {
         // Act
-        var result = _subject.FindFileType(format);
+        var result = _subject.TryFindFileType(format);
 
         // Assert
         result.Should().BeNull();

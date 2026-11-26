@@ -1,9 +1,9 @@
 namespace Bfs.Iop.MetricsV2.Abstractions.Distributions;
 
 /// <summary>Access to the controlled vocabularies used by the distribution metrics.</summary>
-public interface IDistributionVocabularies
+public interface IDistributionVocabulary
 {
-    FileTypeEntry? FindFileType(string format);
+    FileTypeEntry? TryFindFileType(string format);
     bool IsLicenceFromVocabulary(string licence);
     bool IsIanaMediaType(string mediaType);
 }

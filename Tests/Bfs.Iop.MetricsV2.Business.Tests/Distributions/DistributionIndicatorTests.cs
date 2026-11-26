@@ -9,8 +9,8 @@ namespace Bfs.Iop.MetricsV2.Business.Tests.Distributions;
 [TestFixture(TestOf = typeof(DistributionScorer))]
 internal sealed class DistributionIndicatorTests
 {
-    private const string FileType = DefaultDistributionVocabularies.FileTypeBase;
-    private const string Licence = DefaultDistributionVocabularies.LicenceBase;
+    private const string FileType = DefaultDistributionVocabulary.FileTypeBase;
+    private const string Licence = DefaultDistributionVocabulary.LicenceBase;
     private const string Iana = "http://www.iana.org/assignments/media-types/";
 
     private static readonly string[] Indicators = DistributionRules.All.Select(r => r.Indicator).ToArray();
@@ -159,7 +159,7 @@ internal sealed class DistributionIndicatorTests
 
     private static async Task<DistributionScore> ScoreAsync(string properties, IUrlAccessibilityChecker checker)
     {
-        var subject = new DistributionScorer(checker, new DefaultDistributionVocabularies());
+        var subject = new DistributionScorer(checker, new DefaultDistributionVocabulary());
         var rdf = $"""
             <?xml version="1.0" encoding="utf-8"?>
             <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
