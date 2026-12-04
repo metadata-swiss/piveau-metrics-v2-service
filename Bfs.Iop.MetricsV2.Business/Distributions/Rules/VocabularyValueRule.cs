@@ -18,7 +18,7 @@ public sealed class VocabularyValueRule(
     string predicate,
     VocabularyKind vocabulary) : DistributionRule(dimension, indicator, property, importance, weight)
 {
-    public override Task<DistributionRuleOutcome> EvaluateAsync(
+    public override async Task<DistributionRuleOutcome> EvaluateAsync(
         DistributionContext context,
         DistributionRuleServices services,
         CancellationToken cancellationToken)
@@ -26,13 +26,18 @@ public sealed class VocabularyValueRule(
         var values = context.GetValues(predicate);
         if (values.Count == 0)
         {
-            return Task.FromResult(DistributionRuleOutcome.Fail("Property is not set."));
+            return DistributionRuleOutcome.Fail("Property is not set.");
         }
 
-        var outcome = values.Any(v => IsFromVocabulary(services.Vocabularies, v))
-            ? DistributionRuleOutcome.Pass()
-            : DistributionRuleOutcome.Fail($"No value is a {Expectation}.");
-        return Task.FromResult(outcome);
+        foreach (var value in values)
+        {
+            if (await IsFromVocabularyAsync(services.Vocabularies, value, cancellationToken))
+            {
+                return DistributionRuleOutcome.Pass();
+            }
+        }
+
+        return DistributionRuleOutcome.Fail($"No value is a {Expectation}.");
     }
 
     private string Expectation => vocabulary switch
@@ -42,10 +47,10 @@ public sealed class VocabularyValueRule(
         _ => throw new ArgumentOutOfRangeException(nameof(vocabulary), vocabulary, null),
     };
 
-    private bool IsFromVocabulary(IDistributionVocabulary vocabularies, string value) => vocabulary switch
+    private Task<bool> IsFromVocabularyAsync(IDistributionVocabulary vocabularies, string value, CancellationToken cancellationToken) => vocabulary switch
     {
-        VocabularyKind.IanaMediaType => vocabularies.IsIanaMediaType(value),
-        VocabularyKind.EuLicence => vocabularies.IsLicenceFromVocabulary(value),
+        VocabularyKind.IanaMediaType => vocabularies.IsIanaMediaTypeAsync(value, cancellationToken),
+        VocabularyKind.EuLicence => Task.FromResult(vocabularies.IsLicenceFromVocabulary(value)),
         _ => throw new ArgumentOutOfRangeException(nameof(vocabulary), vocabulary, null),
     };
 }

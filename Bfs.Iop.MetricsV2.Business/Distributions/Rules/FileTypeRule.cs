@@ -17,25 +17,28 @@ public sealed class FileTypeRule(
     double weight,
     FileTypeRequirement requirement) : DistributionRule(dimension, indicator, "dct:format", DcatApImportance.Recommended, weight)
 {
-    public override Task<DistributionRuleOutcome> EvaluateAsync(
+    public override async Task<DistributionRuleOutcome> EvaluateAsync(
         DistributionContext context,
         DistributionRuleServices services,
         CancellationToken cancellationToken)
     {
-        var entries = context.GetValues(Dct + "format")
-            .Select(services.Vocabularies.TryFindFileType)
-            .OfType<FileTypeEntry>()
-            .ToList();
+        var entries = new List<FileTypeEntry>();
+        foreach (var format in context.GetValues(Dct + "format"))
+        {
+            if (await services.Vocabularies.TryFindFileTypeAsync(format, cancellationToken) is { } entry)
+            {
+                entries.Add(entry);
+            }
+        }
 
         if (entries.Count == 0)
         {
-            return Task.FromResult(DistributionRuleOutcome.Fail("dct:format is not from the EU file-type vocabulary."));
+            return DistributionRuleOutcome.Fail("dct:format is not from the EU file-type vocabulary.");
         }
 
-        var outcome = entries.Any(Satisfies)
+        return entries.Any(Satisfies)
             ? DistributionRuleOutcome.Pass()
             : DistributionRuleOutcome.Fail($"Format does not satisfy '{Indicator}'.");
-        return Task.FromResult(outcome);
     }
 
     private bool Satisfies(FileTypeEntry entry) => requirement switch
