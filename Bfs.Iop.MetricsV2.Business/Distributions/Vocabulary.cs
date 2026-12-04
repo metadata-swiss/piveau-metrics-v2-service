@@ -1,73 +1,63 @@
+using System.Net.Http.Json;
 using Bfs.Iop.MetricsV2.Abstractions.Distributions;
 
 namespace Bfs.Iop.MetricsV2.Business.Distributions;
 
-/// <summary>Built-in snapshot of the vocabularies; replace it to load the full vocabularies.</summary>
-public sealed class DefaultDistributionVocabulary : IDistributionVocabulary
+/// <summary>
+/// Distribution vocabularies. File types are loaded on first use from i14y (codes)
+/// and data.europa.eu (non-proprietary / machine-readable flags) and then cached.
+/// </summary>
+public sealed class DefaultDistributionVocabulary(HttpClient httpClient) : IDistributionVocabulary
 {
     public const string FileTypeBase = "http://publications.europa.eu/resource/authority/file-type/";
     public const string LicenceBase = "http://publications.europa.eu/resource/authority/licence/";
+
+    public const string I14yFileTypesUrl =
+        "https://input-backend.i14y.c.bfs.admin.ch/api/ConceptView/01a18804-18bd-71aa-8360-c7506328b196/codelist-entries/by-root";
+
+    public const string EuSparqlUrl = "https://data.europa.eu/sparql";
+
+    private const string FlagQuery = """
+        PREFIX euvoc: <http://publications.europa.eu/ontology/euvoc#>
+        PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+        PREFIX dc: <http://purl.org/dc/elements/1.1/>
+        SELECT DISTINCT ?code ?machineReadable ?nonProprietary WHERE {
+          ?s skos:inScheme <http://publications.europa.eu/resource/authority/file-type> ;
+             dc:identifier ?code .
+          OPTIONAL { ?s euvoc:machineReadable ?machineReadable }
+          OPTIONAL { ?s euvoc:nonPropExt ?nonProprietary }
+        }
+        """;
+
     private static readonly string[] IanaBases =
     [
         "http://www.iana.org/assignments/media-types/",
         "https://www.iana.org/assignments/media-types/"
     ];
 
-    // Snapshot of the EU file-type vocabulary (non-proprietary / machine-readable flags per op.europa.eu).
-    private static readonly Dictionary<string, FileTypeEntry> FileTypes = new FileTypeEntry[]
-    {
-        new("CSV", true, true), new("TSV", true, true), new("JSON", true, true), new("JSON_LD", true, true),
-        new("GEOJSON", true, true), new("XML", true, true), new("RDF", true, true), new("RDF_XML", true, true),
-        new("RDF_TURTLE", true, true), new("RDF_N_TRIPLES", true, true), new("RDF_N_QUADS", true, true),
-        new("RDF_TRIG", true, true), new("N3", true, true), new("RDFA", true, true), new("SPARQLQ", true, true),
-        new("ODS", true, true), new("ODT", true, false), new("ODP", true, false), new("ODF", true, false),
-        new("HTML", true, true), new("XHTML", true, true), new("TXT", true, false), new("PDF", true, false),
-        new("PDFA1A", true, false), new("PDFA1B", true, false), new("PNG", true, false), new("JPEG", false, false),
-        new("TIFF", true, false), new("GIF", true, false), new("SVG", true, true), new("GML", true, true),
-        new("KML", true, true), new("KMZ", true, true), new("GPKG", true, true), new("NETCDF", true, true),
-        new("HDF", true, true), new("PARQUET", true, true), new("AVRO", true, true), new("YAML", true, true),
-        new("ATOM", true, true), new("RSS", true, true), new("ZIP", true, false), new("GZIP", true, false),
-        new("TAR", true, false), new("7Z", true, false), new("SHP", false, true), new("XLS", false, true),
-        new("XLSX", true, true), new("DOC", false, false), new("DOCX", true, false), new("PPT", false, false),
-        new("PPTX", true, false), new("MDB", false, true), new("DBF", true, true), new("GDB", false, true),
-        new("WMS_SRVC", true, true), new("WFS_SRVC", true, true), new("WMTS_SRVC", true, true),
-        new("GTFS", true, true), new("NETEX", true, true), new("SDMX", true, true), new("XSD", true, true),
-        new("MAP_SRVC", true, true), new("REST", true, true), new("SPARQL_RES", true, true)
-    }.ToDictionary(e => e.Code, StringComparer.OrdinalIgnoreCase);
+    public const string I14yMediaTypesUrl =
+        "https://input-backend.i14y.c.bfs.admin.ch/api/ConceptView/08dc23dd-d1de-1a7d-b342-8c6d89d0eb75/codelist-entries/by-root";
 
-    // Snapshot of commonly used IANA media types.
-    private static readonly HashSet<string> MediaTypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "text/csv", "text/tab-separated-values", "text/plain", "text/html", "text/xml", "text/turtle", "text/n3",
-        "application/json", "application/ld+json", "application/geo+json", "application/xml", "application/rdf+xml",
-        "application/n-triples", "application/n-quads", "application/trig", "application/pdf", "application/zip",
-        "application/gzip", "application/x-tar", "application/vnd.ms-excel",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "application/vnd.oasis.opendocument.spreadsheet", "application/vnd.oasis.opendocument.text",
-        "application/msword", "application/vnd.google-earth.kml+xml", "application/vnd.google-earth.kmz",
-        "application/geopackage+sqlite3", "application/x-netcdf", "application/vnd.apache.parquet",
-        "application/sparql-results+json", "application/sparql-results+xml", "application/atom+xml",
-        "application/rss+xml", "application/yaml", "application/xhtml+xml", "application/gml+xml",
-        "image/png", "image/jpeg", "image/tiff", "image/gif", "image/svg+xml"
-    };
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
+    private Dictionary<string, FileTypeEntry>? _fileTypes;
+    private HashSet<string>? _mediaTypes;
 
-    public FileTypeEntry? TryFindFileType(string format)
+    public async Task<FileTypeEntry?> TryFindFileTypeAsync(string format, CancellationToken cancellationToken)
     {
         if (!format.StartsWith(FileTypeBase, StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
-        var code = format[FileTypeBase.Length..].Trim('/');
-        return FileTypes.GetValueOrDefault(code);
+        var fileTypes = await GetFileTypesAsync(cancellationToken);
+        return fileTypes.GetValueOrDefault(format[FileTypeBase.Length..].Trim('/'));
     }
 
     public bool IsLicenceFromVocabulary(string licence) =>
         licence.StartsWith(LicenceBase, StringComparison.OrdinalIgnoreCase)
         && licence.Length > LicenceBase.Length;
 
-    public bool IsIanaMediaType(string mediaType)
+    public async Task<bool> IsIanaMediaTypeAsync(string mediaType, CancellationToken cancellationToken)
     {
         var value = mediaType;
         foreach (var b in IanaBases)
@@ -79,6 +69,94 @@ public sealed class DefaultDistributionVocabulary : IDistributionVocabulary
             }
         }
 
-        return MediaTypes.Contains(value.Split(';')[0].Trim());
+        var mediaTypes = await GetMediaTypesAsync(cancellationToken);
+        return mediaTypes.Contains(value.Split(';')[0].Trim());
     }
+
+    private async Task<HashSet<string>> GetMediaTypesAsync(CancellationToken cancellationToken)
+    {
+        if (_mediaTypes is not null)
+        {
+            return _mediaTypes;
+        }
+
+        await _loadLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (_mediaTypes is null)
+            {
+                var entries = await httpClient.GetFromJsonAsync<List<I14yCodeListEntry>>(I14yMediaTypesUrl, cancellationToken) ?? [];
+                _mediaTypes = entries
+                    .Select(e => e.Value?.Trim())
+                    .OfType<string>()
+                    .Where(v => v.Length > 0)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            }
+
+            return _mediaTypes;
+        }
+        finally
+        {
+            _loadLock.Release();
+        }
+    }
+
+    private async Task<Dictionary<string, FileTypeEntry>> GetFileTypesAsync(CancellationToken cancellationToken)
+    {
+        if (_fileTypes is not null)
+        {
+            return _fileTypes;
+        }
+
+        await _loadLock.WaitAsync(cancellationToken);
+        try
+        {
+            return _fileTypes ??= await LoadFileTypesAsync(cancellationToken);
+        }
+        finally
+        {
+            _loadLock.Release();
+        }
+    }
+
+    private async Task<Dictionary<string, FileTypeEntry>> LoadFileTypesAsync(CancellationToken cancellationToken)
+    {
+        var codes = await httpClient.GetFromJsonAsync<List<I14yCodeListEntry>>(I14yFileTypesUrl, cancellationToken) ?? [];
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"{EuSparqlUrl}?query={Uri.EscapeDataString(FlagQuery)}");
+        request.Headers.Accept.ParseAdd("application/sparql-results+json");
+        using var response = await httpClient.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var sparql = await response.Content.ReadFromJsonAsync<SparqlResult>(cancellationToken);
+
+        var flags = (sparql?.Results?.Bindings ?? [])
+            .Where(b => !string.IsNullOrWhiteSpace(b.Code?.Value))
+            .GroupBy(b => b.Code!.Value!.Trim(), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                g => g.Key,
+                g => new FileTypeEntry(g.Key, g.Any(b => IsTrue(b.NonProprietary)), g.Any(b => IsTrue(b.MachineReadable))),
+                StringComparer.OrdinalIgnoreCase);
+
+        return codes
+            .Select(c => c.Value?.Trim())
+            .OfType<string>()
+            .Where(code => code.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                code => code,
+                code => flags.TryGetValue(code, out var f) ? f with { Code = code } : new FileTypeEntry(code, false, false),
+                StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static bool IsTrue(SparqlValue? value) => bool.TryParse(value?.Value, out var flag) && flag;
+
+    private sealed record I14yCodeListEntry(string? Value);
+
+    private sealed record SparqlResult(SparqlResults? Results);
+
+    private sealed record SparqlResults(List<SparqlBinding>? Bindings);
+
+    private sealed record SparqlBinding(SparqlValue? Code, SparqlValue? MachineReadable, SparqlValue? NonProprietary);
+
+    private sealed record SparqlValue(string? Value);
 }

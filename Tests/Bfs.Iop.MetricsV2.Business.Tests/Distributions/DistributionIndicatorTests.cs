@@ -159,7 +159,7 @@ internal sealed class DistributionIndicatorTests
 
     private static async Task<DistributionScore> ScoreAsync(string properties, IUrlAccessibilityChecker checker)
     {
-        var subject = new DistributionScorer(checker, new DefaultDistributionVocabulary());
+        var subject = new DistributionScorer(checker, TestVocabulary.Create());
         var rdf = $"""
             <?xml version="1.0" encoding="utf-8"?>
             <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"

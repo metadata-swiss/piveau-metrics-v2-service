@@ -14,4 +14,8 @@
     <ProjectReference Include="..\Bfs.Iop.MetricsV2.Abstractions\Bfs.Iop.MetricsV2.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Distributions\FileTypes\" />
+  </ItemGroup>
+
 </Project>

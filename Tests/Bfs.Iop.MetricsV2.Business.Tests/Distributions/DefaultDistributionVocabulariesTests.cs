@@ -1,19 +1,20 @@
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using Bfs.Iop.MetricsV2.Business.Distributions;
+using Bfs.Iop.MetricsV2.Business.Tests.Helpers;
 
 namespace Bfs.Iop.MetricsV2.Business.Tests.Distributions;
 
 [TestFixture(TestOf = typeof(DefaultDistributionVocabulary))]
 internal sealed class DefaultDistributionVocabulariesTests
 {
-    private readonly DefaultDistributionVocabulary _subject = new();
+    private readonly DefaultDistributionVocabulary _subject = TestVocabulary.Create();
 
     [Test]
-    public void Given_eu_csv_file_type_When_FindFileType_Then_entry_is_open_and_machine_readable()
+    public async Task Given_eu_csv_file_type_When_FindFileType_Then_entry_is_open_and_machine_readable()
     {
         // Act
-        var result = _subject.TryFindFileType("http://publications.europa.eu/resource/authority/file-type/CSV");
+        var result = await _subject.TryFindFileTypeAsync("http://publications.europa.eu/resource/authority/file-type/CSV", CancellationToken.None);
 
         // Assert
         using var _ = new AssertionScope();
@@ -24,10 +25,10 @@ internal sealed class DefaultDistributionVocabulariesTests
     }
 
     [Test]
-    public void Given_proprietary_file_type_When_FindFileType_Then_entry_is_proprietary()
+    public async Task Given_proprietary_file_type_When_FindFileType_Then_entry_is_proprietary()
     {
         // Act
-        var result = _subject.TryFindFileType("http://publications.europa.eu/resource/authority/file-type/XLS");
+        var result = await _subject.TryFindFileTypeAsync("http://publications.europa.eu/resource/authority/file-type/XLS", CancellationToken.None);
 
         // Assert
         result!.NonProprietary.Should().BeFalse();
@@ -37,10 +38,10 @@ internal sealed class DefaultDistributionVocabulariesTests
     [TestCase("text/csv")]
     [TestCase("https://example.org/file-type/CSV")]
     [TestCase("http://publications.europa.eu/resource/authority/file-type/UNKNOWN")]
-    public void Given_value_outside_vocabulary_When_FindFileType_Then_null_is_returned(string format)
+    public async Task Given_value_outside_vocabulary_When_FindFileType_Then_null_is_returned(string format)
     {
         // Act
-        var result = _subject.TryFindFileType(format);
+        var result = await _subject.TryFindFileTypeAsync(format, CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
@@ -64,10 +65,10 @@ internal sealed class DefaultDistributionVocabulariesTests
     [TestCase("https://www.iana.org/assignments/media-types/application/pdf", true)]
     [TestCase("application/x-unknown", false)]
     [TestCase("csv", false)]
-    public void Given_media_type_When_IsIanaMediaType_Then_result_is_expected(string mediaType, bool expected)
+    public async Task Given_media_type_When_IsIanaMediaType_Then_result_is_expected(string mediaType, bool expected)
     {
         // Act
-        var result = _subject.IsIanaMediaType(mediaType);
+        var result = await _subject.IsIanaMediaTypeAsync(mediaType, CancellationToken.None);
 
         // Assert
         result.Should().Be(expected);

@@ -4,7 +4,9 @@ using Bfs.Iop.MetricsV2.Business.Distributions;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddSingleton<IDistributionVocabulary, DefaultDistributionVocabulary>();
+builder.Services.AddHttpClient(nameof(DefaultDistributionVocabulary), c => c.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddSingleton<IDistributionVocabulary>(sp => new DefaultDistributionVocabulary(
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(DefaultDistributionVocabulary))));
 builder.Services.AddHttpClient<IUrlAccessibilityChecker, HttpHeadAccessibilityChecker>(c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddScoped<IDistributionScorer, DistributionScorer>();
 
