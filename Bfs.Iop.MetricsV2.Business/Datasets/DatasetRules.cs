@@ -1,5 +1,5 @@
 using Bfs.Iop.MetricsV2.Abstractions.Datasets;
-using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+using Bfs.Iop.MetricsV2.Abstractions.Distributions.Enums;
 using static Bfs.Iop.MetricsV2.Business.Distributions.RdfNamespaces;
 
 namespace Bfs.Iop.MetricsV2.Business.Datasets;

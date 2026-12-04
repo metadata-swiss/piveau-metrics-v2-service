@@ -1,4 +1,4 @@
-using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+using Bfs.Iop.MetricsV2.Abstractions.Distributions.Enums;
 
 namespace Bfs.Iop.MetricsV2.Abstractions.Datasets;
 
