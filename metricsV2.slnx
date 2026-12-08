@@ -1,3 +1,10 @@
 <Solution>
-  <Project Path="metricsV2/metricsV2.csproj" />
+  <Folder Name="/MetricsV2/">
+    <Project Path="Bfs.Iop.MetricsV2.Abstractions/Bfs.Iop.MetricsV2.Abstractions.csproj" Id="f4b19b04-7980-4052-beed-b95c1e0564a1" />
+    <Project Path="Bfs.Iop.MetricsV2.Business/Bfs.Iop.MetricsV2.Business.csproj" Id="ca908df4-ff00-4e07-a695-45cca1e44566" />
+    <Project Path="MetricsV2/MetricsV2.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Bfs.Iop.MetricsV2.Business.Tests/Bfs.Iop.MetricsV2.Business.Tests.csproj" />
+  </Folder>
 </Solution>
