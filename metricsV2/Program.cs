@@ -1,4 +1,6 @@
-﻿using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+﻿using Bfs.Iop.MetricsV2.Abstractions.Datasets;
+using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+using Bfs.Iop.MetricsV2.Business.Datasets;
 using Bfs.Iop.MetricsV2.Business.Distributions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +11,8 @@ builder.Services.AddSingleton<IDistributionVocabulary>(sp => new DefaultDistribu
     sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(DefaultDistributionVocabulary))));
 builder.Services.AddHttpClient<IUrlAccessibilityChecker, HttpHeadAccessibilityChecker>(c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddScoped<IDistributionScorer, DistributionScorer>();
+builder.Services.AddSingleton<IDatasetVocabularies, DefaultDatasetVocabularies>();
+builder.Services.AddScoped<IDatasetScorer, DatasetScorer>();
 
 builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = c =>
     c.ProblemDetails.Extensions["correlationId"] = c.HttpContext.TraceIdentifier);
