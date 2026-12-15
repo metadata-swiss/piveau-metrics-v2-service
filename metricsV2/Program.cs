@@ -1,7 +1,9 @@
 ﻿using Bfs.Iop.MetricsV2.Abstractions.Catalogs;
+using Bfs.Iop.MetricsV2.Abstractions.DataServices;
 using Bfs.Iop.MetricsV2.Abstractions.Datasets;
 using Bfs.Iop.MetricsV2.Abstractions.Distributions;
 using Bfs.Iop.MetricsV2.Business.Catalogs;
+using Bfs.Iop.MetricsV2.Business.DataServices;
 using Bfs.Iop.MetricsV2.Business.Datasets;
 using Bfs.Iop.MetricsV2.Business.Distributions;
 
@@ -16,6 +18,7 @@ builder.Services.AddScoped<IDistributionScorer, DistributionScorer>();
 builder.Services.AddSingleton<IDatasetVocabularies, DefaultDatasetVocabularies>();
 builder.Services.AddScoped<IDatasetScorer, DatasetScorer>();
 builder.Services.AddScoped<ICatalogScorer, CatalogScorer>();
+builder.Services.AddScoped<IDataServiceScorer, DataServiceScorer>();
 
 builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = c =>
     c.ProblemDetails.Extensions["correlationId"] = c.HttpContext.TraceIdentifier);
