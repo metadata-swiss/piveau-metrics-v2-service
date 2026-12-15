@@ -1,0 +1,66 @@
+using Bfs.Iop.MetricsV2.Business.Distributions;
+using VDS.RDF;
+
+namespace Bfs.Iop.MetricsV2.Business.Datasets;
+
+/// <summary>Gives rules read access to the property values of a single dcat:Dataset.</summary>
+public sealed class DatasetContext
+{
+    private readonly IGraph _graph;
+
+    public DatasetContext(IGraph graph, INode dataset)
+    {
+        _graph = graph;
+        Dataset = dataset;
+    }
+
+    public INode Dataset { get; }
+
+    public string Uri => Dataset switch
+    {
+        IUriNode u => u.Uri.AbsoluteUri,
+        IBlankNode b => "_:" + b.InternalID,
+        _ => Dataset.ToString()
+    };
+
+    public IReadOnlyList<INode> GetObjects(string predicateUri)
+    {
+        var predicate = _graph.CreateUriNode(new Uri(predicateUri));
+        return _graph.GetTriplesWithSubjectPredicate(Dataset, predicate).Select(t => t.Object).ToList();
+    }
+
+    public bool HasProperty(string predicateUri) => GetObjects(predicateUri).Any(IsNonEmpty);
+
+    /// <summary>Returns URI values, literal values and, for blank nodes, nested rdf:value / rdfs:label literals.</summary>
+    public IReadOnlyList<string> GetValues(string predicateUri)
+    {
+        var values = new List<string>();
+        foreach (var node in GetObjects(predicateUri))
+        {
+            switch (node)
+            {
+                case IUriNode u:
+                    values.Add(u.Uri.AbsoluteUri);
+                    break;
+                case ILiteralNode l when !string.IsNullOrWhiteSpace(l.Value):
+                    values.Add(l.Value.Trim());
+                    break;
+                case IBlankNode b:
+                    foreach (var p in new[] { RdfNamespaces.Rdf + "value", RdfNamespaces.Rdfs + "label" })
+                    {
+                        var pred = _graph.CreateUriNode(new Uri(p));
+                        values.AddRange(_graph.GetTriplesWithSubjectPredicate(b, pred)
+                            .Select(t => t.Object)
+                            .OfType<ILiteralNode>()
+                            .Select(x => x.Value.Trim())
+                            .Where(x => x.Length > 0));
+                    }
+                    break;
+            }
+        }
+        return values;
+    }
+
+    private static bool IsNonEmpty(INode node) =>
+        node is not ILiteralNode literal || !string.IsNullOrWhiteSpace(literal.Value);
+}
