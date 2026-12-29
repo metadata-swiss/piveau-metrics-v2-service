@@ -17,6 +17,7 @@ builder.Services.AddHttpClient<IUrlAccessibilityChecker, HttpHeadAccessibilityCh
 builder.Services.AddScoped<IDistributionScorer, DistributionScorer>();
 builder.Services.AddSingleton<IDatasetVocabularies, DefaultDatasetVocabularies>();
 builder.Services.AddScoped<IDatasetScorer, DatasetScorer>();
+builder.Services.AddSingleton<ICatalogGraphSource, EmptyCatalogGraphSource>();
 builder.Services.AddScoped<ICatalogScorer, CatalogScorer>();
 builder.Services.AddScoped<IDataServiceScorer, DataServiceScorer>();
 

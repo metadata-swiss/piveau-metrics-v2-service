@@ -22,9 +22,8 @@ public sealed class DataServiceScorer(
         return ScoreAsync(graph, cancellationToken);
     }
 
-    public async Task<DataServiceScoreReport> ScoreAsync(IGraph graph, CancellationToken cancellationToken)
+    public Task<DataServiceScoreReport> ScoreAsync(IGraph graph, CancellationToken cancellationToken)
     {
-        var services = new DataServiceRuleServices(accessibilityChecker, vocabularies);
         var rdfType = graph.CreateUriNode(new Uri(RdfNamespaces.Rdf + "type"));
         var dataServiceType = graph.CreateUriNode(new Uri(RdfNamespaces.Dcat + "DataService"));
         var accessService = graph.CreateUriNode(new Uri(RdfNamespaces.Dcat + "accessService"));
@@ -37,6 +36,13 @@ public sealed class DataServiceScorer(
             .Distinct()
             .ToList();
 
+        return ScoreAsync(graph, dataServices, cancellationToken);
+    }
+
+    /// <summary>Scores the given data service nodes only.</summary>
+    public async Task<DataServiceScoreReport> ScoreAsync(IGraph graph, IReadOnlyList<INode> dataServices, CancellationToken cancellationToken)
+    {
+        var services = new DataServiceRuleServices(accessibilityChecker, vocabularies);
         var scores = new List<DataServiceScore>(dataServices.Count);
         foreach (var node in dataServices)
         {
