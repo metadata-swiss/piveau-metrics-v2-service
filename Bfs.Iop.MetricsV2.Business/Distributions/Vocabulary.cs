@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Bfs.Iop.MetricsV2.Abstractions.Distributions;
+using Bfs.Iop.MetricsV2.Business.Extensions;
 
 namespace Bfs.Iop.MetricsV2.Business.Distributions;
 
@@ -10,7 +11,7 @@ namespace Bfs.Iop.MetricsV2.Business.Distributions;
 public sealed class DefaultDistributionVocabulary(HttpClient httpClient) : IDistributionVocabulary
 {
     public const string FileTypeBase = "http://publications.europa.eu/resource/authority/file-type/";
-    public const string LicenceBase = "http://publications.europa.eu/resource/authority/licence/";
+    public const string LicenceBase = "http://dcat-ap.ch/vocabulary/licenses/";
 
     public const string I14yFileTypesUrl =
         "https://input-backend.i14y.c.bfs.admin.ch/api/ConceptView/01a18804-18bd-71aa-8360-c7506328b196/codelist-entries/by-root";
@@ -44,18 +45,24 @@ public sealed class DefaultDistributionVocabulary(HttpClient httpClient) : IDist
 
     public async Task<FileTypeEntry?> TryFindFileTypeAsync(string format, CancellationToken cancellationToken)
     {
-        if (!format.StartsWith(FileTypeBase, StringComparison.OrdinalIgnoreCase))
+        var code = format.EuAuthorityCode(FileTypeBase);
+        if (code is null)
         {
             return null;
         }
 
         var fileTypes = await GetFileTypesAsync(cancellationToken);
-        return fileTypes.GetValueOrDefault(format[FileTypeBase.Length..].Trim('/'));
+        return fileTypes.GetValueOrDefault(code);
     }
 
     public bool IsLicenceFromVocabulary(string licence) =>
-        licence.StartsWith(LicenceBase, StringComparison.OrdinalIgnoreCase)
-        && licence.Length > LicenceBase.Length;
+        licence is LicenceBase + "terms_open"
+            or LicenceBase + "terms_by"
+            or LicenceBase + "terms_ask"
+            or LicenceBase + "terms_by_ask"
+            or "https://creativecommons.org/publicdomain/zero/1.0/"
+            or "https://creativecommons.org/licenses/by/4.0/"
+            or "https://creativecommons.org/licenses/by-sa/4.0/";
 
     public async Task<bool> IsIanaMediaTypeAsync(string mediaType, CancellationToken cancellationToken)
     {
@@ -148,7 +155,8 @@ public sealed class DefaultDistributionVocabulary(HttpClient httpClient) : IDist
                 StringComparer.OrdinalIgnoreCase);
     }
 
-    private static bool IsTrue(SparqlValue? value) => bool.TryParse(value?.Value, out var flag) && flag;
+    private static bool IsTrue(SparqlValue? value) =>
+        value?.Value == "1" || (bool.TryParse(value?.Value, out var flag) && flag);
 
     private sealed record I14yCodeListEntry(string? Value);
 

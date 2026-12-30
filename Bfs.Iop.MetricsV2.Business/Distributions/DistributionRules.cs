@@ -32,7 +32,7 @@ public static class DistributionRules
 
         // Reusability
         new PropertySetRule(MetricDimension.Reusability, "License information", "dct:license", DcatApImportance.Recommended, 0.50, Dct + "license"),
-        new VocabularyValueRule(MetricDimension.Reusability, "License vocabulary", "dct:license", DcatApImportance.Recommended, 0.50, Dct + "license", VocabularyKind.EuLicence),
+        new VocabularyValueRule(MetricDimension.Reusability, "License vocabulary", "dct:license", DcatApImportance.Recommended, 0.50, Dct + "license", VocabularyKind.DcatApChLicence),
         new PropertySetRule(MetricDimension.Reusability, "Rights", "dct:rights", DcatApImportance.Optional, 0.25, Dct + "rights"),
         new PropertySetRule(MetricDimension.Reusability, "Documentation", "foaf:page", DcatApImportance.Optional, 0.25, Foaf + "page"),
         new PropertySetRule(MetricDimension.Reusability, "Status", "adms:status", DcatApImportance.Optional, 0.25, Adms + "status"),

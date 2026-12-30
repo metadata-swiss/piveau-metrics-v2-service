@@ -102,6 +102,7 @@ internal sealed class DatasetScorerTests
     [TestCase("dct:publisher", "Publisher", "<dct:publisher rdf:resource=\"https://example.org/org\"/>", 0.50)]
     [TestCase("dcat:contactPoint", "Contact point", "<dcat:contactPoint rdf:resource=\"https://example.org/contact\"/>", 0.50)]
     [TestCase("dct:accessRights", "Access rights vocabulary", $"<dct:accessRights rdf:resource=\"{AccessRight}PUBLIC\"/>", 0.25)]
+    [TestCase("dct:accessRights", "Access rights vocabulary", "<dct:accessRights rdf:resource=\"https://publications.europa.eu/resource/authority/access-right/PUBLIC\"/>", 0.25)]
     [TestCase("dct:accessRights", "Access rights", "<dct:accessRights>open</dct:accessRights>", 0.25)]
     [TestCase("dct:provenance", "Provenance", "<dct:provenance rdf:resource=\"https://example.org/provenance\"/>", 0.25)]
     public async Task Given_valid_property_When_Scoring_Then_indicator_passes_with_weight(string property, string indicator, string properties, double expectedWeight)

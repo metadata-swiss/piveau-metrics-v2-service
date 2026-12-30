@@ -10,6 +10,28 @@ namespace Bfs.Iop.MetricsV2.Business.Tests.Distributions;
 [TestFixture(TestOf = typeof(DistributionScorer))]
 internal sealed class DistributionScorerTests
 {
+    [TestCase("http://dcat-ap.ch/vocabulary/licenses/terms_by", 0.50)]
+    [TestCase("http://publications.europa.eu/resource/authority/licence/CC_BY_4_0", 0.0)]
+    public async Task HttpsCsv_LicencePresenceAndVocabularyAreScoredSeparately(string iri, double vocabularyScore)
+    {
+        using var stream = RdfHelper.ToStream($"""
+            <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                     xmlns:dcat="http://www.w3.org/ns/dcat#" xmlns:dct="http://purl.org/dc/terms/">
+              <dcat:Distribution>
+                <dct:format rdf:resource="https://publications.europa.eu/resource/authority/file-type/CSV"/>
+                <dct:license rdf:resource="{iri}"/>
+              </dcat:Distribution>
+            </rdf:RDF>
+            """);
+        var report = await CreateSubject(accessible: false).ScoreAsync(stream, CancellationToken.None);
+        var results = report.Distributions.Single().Results.ToDictionary(r => r.Indicator);
+        foreach (var indicator in new[] { "Format from vocabulary", "Non-proprietary", "Machine readable", "License information" })
+        {
+            Assert.That(results[indicator].Score, Is.EqualTo(0.5), indicator);
+        }
+        Assert.That(results["License vocabulary"].Score, Is.EqualTo(vocabularyScore));
+    }
+
     [Test]
     public async Task Given_full_distribution_and_reachable_urls_When_Scoring_Then_max_score_is_reached()
     {

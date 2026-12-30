@@ -6,7 +6,7 @@ namespace Bfs.Iop.MetricsV2.Business.Distributions.Rules;
 public enum VocabularyKind
 {
     IanaMediaType,
-    EuLicence,
+    DcatApChLicence,
 }
 
 public sealed class VocabularyValueRule(
@@ -43,14 +43,14 @@ public sealed class VocabularyValueRule(
     private string Expectation => vocabulary switch
     {
         VocabularyKind.IanaMediaType => "IANA media type",
-        VocabularyKind.EuLicence => "EU licence vocabulary",
+        VocabularyKind.DcatApChLicence => "DCAT-AP CH licence IRI",
         _ => throw new ArgumentOutOfRangeException(nameof(vocabulary), vocabulary, null),
     };
 
     private Task<bool> IsFromVocabularyAsync(IDistributionVocabulary vocabularies, string value, CancellationToken cancellationToken) => vocabulary switch
     {
         VocabularyKind.IanaMediaType => vocabularies.IsIanaMediaTypeAsync(value, cancellationToken),
-        VocabularyKind.EuLicence => Task.FromResult(vocabularies.IsLicenceFromVocabulary(value)),
+        VocabularyKind.DcatApChLicence => Task.FromResult(vocabularies.IsLicenceFromVocabulary(value)),
         _ => throw new ArgumentOutOfRangeException(nameof(vocabulary), vocabulary, null),
     };
 }
