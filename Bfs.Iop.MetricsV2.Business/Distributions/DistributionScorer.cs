@@ -5,9 +5,14 @@ using VDS.RDF.Parsing;
 
 namespace Bfs.Iop.MetricsV2.Business.Distributions;
 
+public interface IDistributionGraphScorer
+{
+    Task<DistributionScoreReport> ScoreAsync(IGraph graph, CancellationToken cancellationToken);
+}
+
 public sealed class DistributionScorer(
     IUrlAccessibilityChecker accessibilityChecker,
-    IDistributionVocabulary vocabularies) : IDistributionScorer
+    IDistributionVocabulary vocabularies) : IDistributionScorer, IDistributionGraphScorer
 {
     public Task<DistributionScoreReport> ScoreAsync(Stream rdfXml, CancellationToken cancellationToken)
     {

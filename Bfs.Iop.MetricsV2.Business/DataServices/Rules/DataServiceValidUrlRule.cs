@@ -1,5 +1,4 @@
 using Bfs.Iop.MetricsV2.Abstractions.Distributions.Enums;
-using Bfs.Iop.MetricsV2.Business.Distributions.Rules;
 using Bfs.Iop.MetricsV2.Business.Extensions;
 
 namespace Bfs.Iop.MetricsV2.Business.DataServices.Rules;
@@ -12,7 +11,7 @@ public sealed class DataServiceValidUrlRule(
     double weight,
     string predicate) : DataServiceRule(dimension, indicator, property, importance, weight)
 {
-    public override Task<DistributionRuleOutcome> EvaluateAsync(
+    public override Task<DataServiceRuleOutcome> EvaluateAsync(
         DataServiceContext context,
         DataServiceRuleServices services,
         CancellationToken cancellationToken)
@@ -20,12 +19,12 @@ public sealed class DataServiceValidUrlRule(
         var values = context.GetValues(predicate);
         if (values.Count == 0)
         {
-            return Task.FromResult(DistributionRuleOutcome.Fail($"{Property} is not set."));
+            return Task.FromResult(DataServiceRuleOutcome.Fail($"{Property} is not set."));
         }
 
         var outcome = values.Any(v => v.IsValidHttpUrl())
-            ? DistributionRuleOutcome.Pass()
-            : DistributionRuleOutcome.Fail("No value is a valid URL.");
+            ? DataServiceRuleOutcome.Pass()
+            : DataServiceRuleOutcome.Fail("No value is a valid URL.");
         return Task.FromResult(outcome);
     }
 }

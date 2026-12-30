@@ -7,9 +7,14 @@ using VDS.RDF.Parsing;
 
 namespace Bfs.Iop.MetricsV2.Business.DataServices;
 
+public interface IDataServiceGraphScorer
+{
+    Task<DataServiceScoreReport> ScoreAsync(IGraph graph, IReadOnlyList<INode> dataServices, CancellationToken cancellationToken);
+}
+
 public sealed class DataServiceScorer(
     IUrlAccessibilityChecker accessibilityChecker,
-    IDistributionVocabulary vocabularies) : IDataServiceScorer
+    IDistributionVocabulary vocabularies) : IDataServiceScorer, IDataServiceGraphScorer
 {
     public Task<DataServiceScoreReport> ScoreAsync(Stream rdfXml, CancellationToken cancellationToken)
     {

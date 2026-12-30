@@ -5,7 +5,12 @@ using VDS.RDF.Parsing;
 
 namespace Bfs.Iop.MetricsV2.Business.Datasets;
 
-public sealed class DatasetScorer(IDatasetVocabularies vocabularies) : IDatasetScorer
+public interface IDatasetGraphScorer
+{
+    Task<DatasetScoreReport> ScoreAsync(IGraph graph, CancellationToken cancellationToken);
+}
+
+public sealed class DatasetScorer(IDatasetVocabularies vocabularies) : IDatasetScorer, IDatasetGraphScorer
 {
     public Task<DatasetScoreReport> ScoreAsync(Stream rdfXml, CancellationToken cancellationToken)
     {

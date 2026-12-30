@@ -2,6 +2,7 @@ using System.Net;
 using Bfs.Iop.MetricsV2.Business.Catalogs;
 using Bfs.Iop.MetricsV2.Business.DataServices;
 using Bfs.Iop.MetricsV2.Business.Datasets;
+using Bfs.Iop.MetricsV2.Business.Distributions;
 using Bfs.Iop.MetricsV2.Business.Tests.Helpers;
 
 namespace Bfs.Iop.MetricsV2.Business.Tests.Catalogs;
@@ -48,8 +49,7 @@ public class CatalogScorerTests
         var handler = new ExportHandler(HttpStatusCode.OK, Export);
         using var client = new HttpClient(handler) { BaseAddress = new Uri("https://example.org/api/") };
         var checker = new FakeAccessibilityChecker(true);
-        var scorer = new CatalogScorer(new I14yCatalogGraphSource(client), checker,
-            TestVocabulary.Create(), new DefaultDatasetVocabularies());
+        var scorer = CreateScorer(client, checker);
         var report = await scorer.ScoreAsync(id, CancellationToken.None);
         using var stream = RdfHelper.ToStream(Export);
         var uploaded = await scorer.ScoreAsync(stream, CancellationToken.None);
@@ -67,14 +67,106 @@ public class CatalogScorerTests
         Assert.That(checker.CheckedUrls, Is.Empty);
     }
 
-    [Test]
-    public async Task DataServices_ScoreBothServiceTypesOnce()
+    [TestCase("")]
+    [TestCase("<dcat:Catalog rdf:about='urn:a'/><dcat:Catalog rdf:about='urn:b'/>")]
+    public void InvalidCatalogCount_IsRejectedBeforeUrlChecks(string catalogs)
     {
-        using var stream = RdfHelper.ToStream(Export);
-        var scorer = new DataServiceScorer(new FakeAccessibilityChecker(false), TestVocabulary.Create());
-        var report = await scorer.ScoreAsync(stream, CancellationToken.None);
-        Assert.That(report.DataServiceCount, Is.EqualTo(2));
-        Assert.That(report.AverageScore, Is.EqualTo(0.75));
+        var rdf = Document(catalogs + """
+            <dcat:Distribution><dcat:accessURL rdf:resource="https://example.org/file"/></dcat:Distribution>
+            """);
+        using var client = new HttpClient(new ExportHandler(HttpStatusCode.OK, rdf))
+            { BaseAddress = new Uri("https://example.org/api/") };
+        var checker = new FakeAccessibilityChecker(true);
+        var scorer = CreateScorer(client, checker);
+        using var stream = RdfHelper.ToStream(rdf);
+
+        Assert.ThrowsAsync<InvalidCatalogException>(() => scorer.ScoreAsync(stream, CancellationToken.None));
+        Assert.ThrowsAsync<CatalogSourceException>(() => scorer.ScoreAsync(Guid.NewGuid(), CancellationToken.None));
+        Assert.That(checker.CheckedUrls, Is.Empty);
+    }
+
+    [Test]
+    public async Task DeprecatedDistribution_DoesNotHideStandaloneService()
+    {
+        using var stream = RdfHelper.ToStream(Document("""
+            <dcat:Catalog><dcat:service rdf:resource="urn:service"/></dcat:Catalog>
+            <dcat:DataService rdf:about="urn:service"><dct:title>Service</dct:title></dcat:DataService>
+            <dcat:Distribution>
+              <adms:status rdf:resource="http://purl.org/adms/status/Deprecated"/>
+              <dcat:accessService rdf:resource="urn:service"/>
+            </dcat:Distribution>
+            """));
+        using var client = new HttpClient();
+        var report = await CreateScorer(client, new FakeAccessibilityChecker(false))
+            .ScoreAsync(stream, CancellationToken.None);
+
+        Assert.That(report.Score, Is.EqualTo(1));
+        Assert.That(report.DistributionCount, Is.Zero);
+        Assert.That(report.DataServiceCount, Is.EqualTo(1));
+        Assert.That(report.StandaloneDataServiceCount, Is.EqualTo(1));
+        Assert.That(report.Coverage.DataServices.All(m => m.EvaluatedCount == 1), Is.True);
+    }
+
+    [Test]
+    public async Task ActiveAndDeprecatedLinks_CountSharedServiceOnceAsEmbedded()
+    {
+        using var stream = RdfHelper.ToStream(Document("""
+            <dcat:Catalog>
+              <dcat:dataset rdf:resource="urn:data"/>
+              <dcat:service rdf:resource="urn:service"/>
+            </dcat:Catalog>
+            <dcat:Dataset rdf:about="urn:data">
+              <dcat:distribution rdf:resource="urn:old"/>
+              <dcat:distribution rdf:resource="urn:active"/>
+            </dcat:Dataset>
+            <dcat:Distribution rdf:about="urn:old">
+              <adms:status rdf:resource="http://purl.org/adms/status/Deprecated"/>
+              <dcat:accessService rdf:resource="urn:service"/>
+            </dcat:Distribution>
+            <dcat:Distribution rdf:about="urn:active">
+              <dcat:accessService rdf:resource="urn:service"/>
+            </dcat:Distribution>
+            <dcat:DataService rdf:about="urn:service"><dct:title>API</dct:title></dcat:DataService>
+            """));
+        using var client = new HttpClient();
+        var report = await CreateScorer(client, new FakeAccessibilityChecker(false))
+            .ScoreAsync(stream, CancellationToken.None);
+
+        Assert.That(report.DatasetCount, Is.EqualTo(1));
+        Assert.That(report.DistributionCount, Is.EqualTo(1));
+        Assert.That(report.DataServiceCount, Is.EqualTo(1));
+        Assert.That(report.StandaloneDataServiceCount, Is.Zero);
+        Assert.That(report.Score, Is.EqualTo(0.3333));
+    }
+
+    [Test]
+    public async Task EmptyCatalog_ReturnsZeroAndEmptyCoverageCounts()
+    {
+        using var stream = RdfHelper.ToStream(Document("<dcat:Catalog/>"));
+        using var client = new HttpClient();
+        var report = await CreateScorer(client, new FakeAccessibilityChecker(false))
+            .ScoreAsync(stream, CancellationToken.None);
+
+        Assert.That(report.Score, Is.Zero);
+        var metrics = report.Coverage.Datasets.Concat(report.Coverage.Distributions).Concat(report.Coverage.DataServices);
+        Assert.That(metrics.All(m => m.EvaluatedCount == 0 && m.PassedCount == 0 && m.Percentage == 0), Is.True);
+    }
+
+    private static string Document(string content) => $"""
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                 xmlns:dcat="http://www.w3.org/ns/dcat#" xmlns:dct="http://purl.org/dc/terms/"
+                 xmlns:adms="http://www.w3.org/ns/adms#">
+          {content}
+        </rdf:RDF>
+        """;
+
+    private static CatalogScorer CreateScorer(HttpClient client, FakeAccessibilityChecker checker)
+    {
+        var vocabulary = TestVocabulary.Create();
+        return new CatalogScorer(new I14yCatalogGraphSource(client),
+            new DatasetScorer(new DefaultDatasetVocabularies()),
+            new DistributionScorer(checker, vocabulary),
+            new DataServiceScorer(checker, vocabulary));
     }
 
     [TestCase(HttpStatusCode.NotFound, typeof(CatalogNotFoundException))]

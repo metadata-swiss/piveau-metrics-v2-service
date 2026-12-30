@@ -65,6 +65,10 @@ public class ScoreCatalogController(ICatalogScorer scorer) : ControllerBase
             var report = await scorer.ScoreAsync(stream, cancellationToken);
             return Ok(report);
         }
+        catch (InvalidCatalogException ex)
+        {
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
         catch (RdfParseException ex)
         {
             return Problem(detail: $"Invalid RDF/XML: {ex.Message}", statusCode: StatusCodes.Status400BadRequest);

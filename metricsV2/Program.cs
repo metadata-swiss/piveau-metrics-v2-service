@@ -16,8 +16,10 @@ builder.Services.AddSingleton<IDistributionVocabulary>(sp => new DefaultDistribu
 builder.Services.AddHttpClient<IUrlAccessibilityChecker, HttpHeadAccessibilityChecker>(c => c.Timeout = TimeSpan.FromSeconds(10))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddScoped<IDistributionScorer, DistributionScorer>();
+builder.Services.AddScoped<IDistributionGraphScorer, DistributionScorer>();
 builder.Services.AddSingleton<IDatasetVocabularies, DefaultDatasetVocabularies>();
 builder.Services.AddScoped<IDatasetScorer, DatasetScorer>();
+builder.Services.AddScoped<IDatasetGraphScorer, DatasetScorer>();
 builder.Services.AddHttpClient<ICatalogGraphSource, I14yCatalogGraphSource>(client =>
 {
     var baseUrl = builder.Configuration["Catalog:BaseUrl"] ?? throw new InvalidOperationException("Missing Catalog:BaseUrl.");
@@ -27,6 +29,7 @@ builder.Services.AddHttpClient<ICatalogGraphSource, I14yCatalogGraphSource>(clie
 });
 builder.Services.AddScoped<ICatalogScorer, CatalogScorer>();
 builder.Services.AddScoped<IDataServiceScorer, DataServiceScorer>();
+builder.Services.AddScoped<IDataServiceGraphScorer, DataServiceScorer>();
 
 builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = c =>
     c.ProblemDetails.Extensions["correlationId"] = c.HttpContext.TraceIdentifier);

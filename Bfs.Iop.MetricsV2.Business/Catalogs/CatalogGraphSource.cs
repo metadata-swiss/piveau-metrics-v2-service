@@ -1,6 +1,5 @@
 using System.Net;
 using System.Xml;
-using Bfs.Iop.MetricsV2.Business.Distributions;
 using VDS.RDF;
 using VDS.RDF.Parsing;
 
@@ -32,13 +31,6 @@ public sealed class I14yCatalogGraphSource(HttpClient client) : ICatalogGraphSou
             using var reader = new StreamReader(stream);
             var graph = new Graph();
             new RdfXmlParser().Load(graph, reader);
-            var type = graph.CreateUriNode(new Uri(RdfNamespaces.Rdf + "type"));
-            var catalog = graph.CreateUriNode(new Uri(RdfNamespaces.Dcat + "Catalog"));
-            if (!graph.GetTriplesWithPredicateObject(type, catalog).Any())
-            {
-                throw new CatalogSourceException("The export contains no dcat:Catalog.");
-            }
-
             return graph;
         }
         catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)

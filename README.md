@@ -49,13 +49,13 @@ Confirm the identity and counts against the same export. A nonempty catalog shou
 curl.exe -F "file=@catalog.rdf" http://localhost:5080/api/score-catalog
 ```
 
-A zero GUID returns 400. A missing upstream catalog returns 404. A failed or invalid export returns 502 and an export timeout returns 504. A valid empty catalog scores zero.
+The graph must contain exactly one `dcat:Catalog`. Missing or multiple catalogs return 400 for uploads and 502 for I14Y exports. A zero GUID returns 400. A missing upstream catalog returns 404. A failed or invalid export returns 502 and an export timeout returns 504. A valid empty catalog scores zero.
 
 ## Catalog calculation
 
 Each dataset contributes the mean of its own score, the average of its active distributions and the average of distinct embedded services reached through those distributions. Absent groups are omitted. A metadata-only dataset contributes its own score. Distributions marked with adms:status http://purl.org/adms/status/Deprecated are skipped. Datasets with only deprecated distributions are excluded.
 
-The catalog score averages these dataset results and each standalone dcat:service once. Services referenced through dcat:accessService do not also count as standalone. The final mean is rounded to four decimal places. Coverage reports passed and evaluated counts separately for datasets, distributions and services.
+The catalog score averages these dataset results and each standalone `dcat:service` once. A service counts as embedded only when an active distribution of an included dataset references it through `dcat:accessService`. A link from a deprecated distribution alone therefore leaves a catalog service standalone. The final mean is rounded to four decimal places. Coverage reports passed and evaluated counts separately for datasets, distributions and services.
 
 ## Distribution response example
 

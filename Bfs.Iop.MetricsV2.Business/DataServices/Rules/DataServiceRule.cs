@@ -1,6 +1,5 @@
 using Bfs.Iop.MetricsV2.Abstractions.Distributions;
 using Bfs.Iop.MetricsV2.Abstractions.Distributions.Enums;
-using Bfs.Iop.MetricsV2.Business.Distributions.Rules;
 
 namespace Bfs.Iop.MetricsV2.Business.DataServices.Rules;
 
@@ -25,7 +24,7 @@ public abstract class DataServiceRule(
 
     public double Weight { get; } = weight;
 
-    public abstract Task<DistributionRuleOutcome> EvaluateAsync(
+    public abstract Task<DataServiceRuleOutcome> EvaluateAsync(
         DataServiceContext context,
         DataServiceRuleServices services,
         CancellationToken cancellationToken);
