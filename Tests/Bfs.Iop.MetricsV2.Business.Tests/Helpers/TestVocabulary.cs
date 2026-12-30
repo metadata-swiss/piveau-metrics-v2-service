@@ -8,7 +8,8 @@ namespace Bfs.Iop.MetricsV2.Business.Tests.Helpers;
 internal static class TestVocabulary
 {
     private const string I14yResponse = """
-        [ { "value": "CSV" }, { "value": "XLS" }, { "value": "PDF" }, { "value": "JPEG" } ]
+        [ { "value": "CSV", "annotations": [{ "type": "EXT_RESOURCE", "uri": "https://publications.europa.eu/resource/authority/file-type/CSV" }] },
+          { "value": "XLS" }, { "value": "PDF" }, { "value": "JPEG" } ]
         """;
 
     private const string I14yMediaTypeResponse = """
@@ -18,7 +19,7 @@ internal static class TestVocabulary
     private const string SparqlResponse = """
         { "results": { "bindings": [
             { "code": { "value": "CSV" }, "machineReadable": { "value": "true" }, "nonProprietary": { "value": "true" } },
-            { "code": { "value": "XLS" }, "machineReadable": { "value": "true" } },
+            { "code": { "value": "XLS" }, "machineReadable": { "value": "1" } },
             { "code": { "value": "PDF" }, "nonProprietary": { "value": "true" } },
             { "code": { "value": "JPEG" } }
         ] } }

@@ -22,7 +22,7 @@ internal static class RdfHelper
             <dct:format rdf:resource="http://publications.europa.eu/resource/authority/file-type/CSV"/>
             <dcat:mediaType rdf:resource="http://www.iana.org/assignments/media-types/text/csv"/>
             <dcat:byteSize>1024</dcat:byteSize>
-            <dct:license rdf:resource="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0"/>
+            <dct:license rdf:resource="http://dcat-ap.ch/vocabulary/licenses/terms_by"/>
             <dct:rights rdf:resource="https://example.org/rights"/>
             <foaf:page rdf:resource="https://example.org/docs"/>
             <adms:status rdf:resource="http://publications.europa.eu/resource/authority/distribution-status/COMPLETED"/>

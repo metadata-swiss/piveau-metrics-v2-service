@@ -23,7 +23,7 @@ public sealed class DataServiceLicenceVocabularyRule(
 
         var outcome = values.Any(services.Vocabularies.IsLicenceFromVocabulary)
             ? DistributionRuleOutcome.Pass()
-            : DistributionRuleOutcome.Fail("No value is from the EU licence vocabulary.");
+            : DistributionRuleOutcome.Fail("No value is from the DCAT-AP CH licence vocabulary.");
         return Task.FromResult(outcome);
     }
 }

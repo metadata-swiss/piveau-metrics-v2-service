@@ -1,40 +1,63 @@
-﻿# MetricsV2 - Distribution Metrics Service
+# MetricsV2 – DCAT metadata quality API
 
-ASP.NET Core (.NET 10) Web API that scores the metadata quality of DCAT-AP **distributions**. Upload an RDF/XML file and every `dcat:Distribution` in it is evaluated against the metrics v2 rule set (maximum score per distribution: **7.5**).
+ASP.NET Core (.NET 10) service for [piveau Metrics v2](https://doc.piveau.eu/metrics/v2/scoring/). Scores range from 0 to 7.5. Only per-indicator coverage is expressed as a percentage.
 
-## Architecture
+## Run and verify
 
-| Project | Responsibility |
-|---|---|
-| `Bfs.Iop.MetricsV2.Abstractions` | Contracts and models: `IDistributionScorer`, `IDistributionVocabularies`, `IUrlAccessibilityChecker`, `DistributionScoreReport`, `MetricDimension`, `DcatApImportance` |
-| `Bfs.Iop.MetricsV2.Business` | `DistributionScorer`, rule set (`DistributionRules`), `DefaultDistributionVocabularies`, `HttpHeadAccessibilityChecker`, `UrlValidator` |
-| `MetricsV2` | Web API host: `ScoreDistributionController`, ProblemDetails, OpenAPI + Swagger UI |
-| `Tests/Bfs.Iop.MetricsV2.Business.Tests` | NUnit + AwesomeAssertions tests for the scorer, every indicator, rules and vocabularies |
-
-Distributions are found via `rdf:type dcat:Distribution` and via `dcat:distribution` links from datasets (URI and blank nodes).
-
-## Run
+From the repository root with the .NET 10 SDK and access to NuGet, run
 
 ```powershell
-dotnet build MetricsV2.slnx
-dotnet run --project MetricsV2
+dotnet build metricsV2.slnx -c Release
+dotnet test metricsV2.slnx -c Release --no-build
+dotnet run --project metricsV2/metricsV2.csproj -c Release --no-build --no-launch-profile -- --urls http://localhost:5080
 ```
 
-Open `/swagger` (the root URL redirects there), expand `POST /api/score-distribution`, choose an `.rdf` file and execute. Or:
+Open http://localhost:5080/swagger or use the OpenAPI document at /openapi/v1.json. The checked-in publish.zip predates catalog scoring. Build from source.
+
+| Endpoint | Result |
+|---|---|
+| GET /api/score-catalog/{catalogId} | Complete catalog report from the I14Y Core RDF export |
+| POST /api/score-catalog | Same calculation for one uploaded catalog |
+| POST /api/score-dataset | Individual dataset metadata scores before aggregation |
+| POST /api/score-distribution | Distribution scores excluding deprecated entries |
+| POST /api/score-data-service | Data service scores for typed and linked services |
+
+POST requests use multipart/form-data with a file field named file containing RDF/XML (.rdf). Use one catalog per graph. The request limit is 50 MiB including form overhead.
+
+## Catalog acceptance check
+
+On Windows with .NET 10, NuGet and BFS network access, run this from the repository root in PowerShell. No running API instance is required.
 
 ```powershell
-curl.exe -F "file=@distribution.rdf" http://localhost:<port>/api/score-distribution
+.\Tests\Invoke-I14yLive.ps1
 ```
 
-| Endpoint | Purpose |
-|---|---|
-| `POST /api/score-distribution` | Upload RDF/XML (`file` form field, `.rdf`, max 50 MB); returns per-distribution scores and indicator results |
-| `GET /openapi/v1.json` | OpenAPI document |
-| `GET /swagger` | Swagger UI |
+The script builds the Release solution, runs NUnit, starts a local API on port 5080 (override with `-Port`), checks six catalog IDs and stops its own process. Results and logs are saved under `Tests/TestResults/Live-*`. The checks verify identity, counts, score bounds and coverage arithmetic. Only SFTI also has an independent score calculation. It expects a service-only RDF/XML catalog with explicitly linked services, checks all 18 indicators and compares pass counts and the mean with the API. This second fetch and the HEAD requests can differ if data or availability changes between runs. Review failures against the saved JSON and reference CSV. A failed build or test stops the run before catalog requests.
 
-Errors are returned as ProblemDetails (with `correlationId`): 400 for missing/empty file, non-`.rdf` extension or invalid RDF/XML.
+Run in a second PowerShell terminal with network access to I14Y Core. The service requests DcatCatalogs/{catalogId}/export/RDF relative to Catalog:BaseUrl (override via Catalog__BaseUrl). It sends no credentials. The export has a 30-second timeout and a 50 MiB response limit.
 
-### Response
+```powershell
+$id = 'e74a6158-4410-498d-a2cb-22da918b7b8a'
+$report = Invoke-RestMethod "http://localhost:5080/api/score-catalog/$id"
+$report | Select-Object catalogUri, score, maxScore, datasetCount, distributionCount, dataServiceCount, standaloneDataServiceCount
+$report.coverage.datasets | Format-Table
+```
+
+Confirm the identity and counts against the same export. A nonempty catalog should have the expected eligible datasets or standalone services. Check that maxScore is 7.5 and score is within range. Upload the same export to compare results under identical network conditions.
+
+```powershell
+curl.exe -F "file=@catalog.rdf" http://localhost:5080/api/score-catalog
+```
+
+A zero GUID returns 400. A missing upstream catalog returns 404. A failed or invalid export returns 502 and an export timeout returns 504. A valid empty catalog scores zero.
+
+## Catalog calculation
+
+Each dataset contributes the mean of its own score, the average of its active distributions and the average of distinct embedded services reached through those distributions. Absent groups are omitted. A metadata-only dataset contributes its own score. Distributions marked with adms:status http://purl.org/adms/status/Deprecated are skipped. Datasets with only deprecated distributions are excluded.
+
+The catalog score averages these dataset results and each standalone dcat:service once. Services referenced through dcat:accessService do not also count as standalone. The final mean is rounded to four decimal places. Coverage reports passed and evaluated counts separately for datasets, distributions and services.
+
+## Distribution response example
 
 ```json
 {
@@ -48,10 +71,10 @@ Errors are returned as ProblemDetails (with `correlationId`): 400 for missing/em
       "maxScore": 7.5,
       "results": [
         {
-          "dimension": "Findability",
+          "dimension": 0,
           "indicator": "Description",
           "property": "dct:description",
-          "importance": "Recommended",
+          "importance": 1,
           "weight": 0.5,
           "passed": true,
           "score": 0.5,
@@ -83,7 +106,7 @@ Errors are returned as ProblemDetails (with `correlationId`): 400 for missing/em
 | Interoperability | Machine readable | `dct:format` | Recommended | 0.50 | The format is marked as machine-readable in the file-type vocabulary. |
 | Interoperability | Media type from vocabulary | `dcat:mediaType` | Optional | 0.25 | The media type is in the IANA register. |
 | Reusability | License information | `dct:license` | Recommended | 0.50 | The property is set. |
-| Reusability | License vocabulary | `dct:license` | Recommended | 0.50 | The [EU licence vocabulary](https://op.europa.eu/en/web/eu-vocabularies/concept-scheme/-/resource?uri=http://publications.europa.eu/resource/authority/licence) is used. |
+| Reusability | License vocabulary | `dct:license` | Recommended | 0.50 | The [DCAT-AP CH licence vocabulary](https://www.dcat-ap.ch/vocabulary/licenses/20240716.html) is used. |
 | Reusability | Rights | `dct:rights` | Optional | 0.25 | The property is set. |
 | Reusability | Documentation | `foaf:page` | Optional | 0.25 | The property is set. |
 | Reusability | Status | `adms:status` | Optional | 0.25 | The property is set. |
@@ -94,19 +117,10 @@ A passed indicator scores its full weight, a failed one scores 0. The distributi
 
 `HttpHeadAccessibilityChecker` sends an HTTP HEAD request (10 s timeout) to each valid http/https URL. Any 2xx response passes; non-2xx responses, timeouts and network errors fail. Invalid URLs are not requested.
 
-## Vocabularies
+## Vocabularies and network requirements
 
-`DefaultDistributionVocabularies` contains a built-in snapshot of the EU file-type vocabulary (with non-proprietary / machine-readable flags), the EU licence base URI and common IANA media types. To use the full vocabularies, provide another `IDistributionVocabularies` implementation and register it in `Program.cs`.
+File types and media types are loaded on demand from I14Y input-backend. File type flags come from data.europa.eu SPARQL. Successful lookups populate in-memory lists. Dataset access rights use a built-in list. Vocabulary outages may prevent scoring.
 
-## Test
+For distributions and data services, the License vocabulary check awards 0.50 and 0.25 points respectively if any `dct:license` value matches one of the seven DCAT-AP CH IRIs exactly. These are `terms_open`, `terms_by`, `terms_ask` and `terms_by_ask` under `http://dcat-ap.ch/vocabulary/licenses/`, plus the Creative Commons IRIs for CC0 1.0, CC BY 4.0 and CC BY-SA 4.0. EU authority IRIs still count as licence information but earn no vocabulary points.
 
-```powershell
-dotnet test MetricsV2.slnx
-```
-
-## Limitations
-
-- Only RDF/XML input is supported.
-- Only distribution metrics are implemented (no dataset/catalogue metrics yet).
-- Vocabularies are a static snapshot, not loaded from op.europa.eu / IANA.
-- Accessibility results depend on remote servers; servers that reject HEAD requests fail the test.
+URL checks make outbound requests to addresses in the metadata. Run only with trusted input and appropriate network egress restrictions. Checks are sequential, so large catalogs with unreachable URLs can take substantially longer than the export itself.

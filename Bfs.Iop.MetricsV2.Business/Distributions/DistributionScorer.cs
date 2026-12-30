@@ -20,6 +20,13 @@ public sealed class DistributionScorer(
         return ScoreAsync(graph, cancellationToken);
     }
 
+    internal static HashSet<INode> DeprecatedDistributions(IGraph graph)
+    {
+        var status = graph.CreateUriNode(new Uri(RdfNamespaces.Adms + "status"));
+        var deprecated = graph.CreateUriNode(new Uri("http://purl.org/adms/status/Deprecated"));
+        return graph.GetTriplesWithPredicateObject(status, deprecated).Select(t => t.Subject).ToHashSet();
+    }
+
     public async Task<DistributionScoreReport> ScoreAsync(IGraph graph, CancellationToken cancellationToken)
     {
         var services = new DistributionRuleServices(accessibilityChecker, vocabularies);
@@ -27,9 +34,11 @@ public sealed class DistributionScorer(
         var distributionType = graph.CreateUriNode(new Uri(RdfNamespaces.Dcat + "Distribution"));
         var hasDistribution = graph.CreateUriNode(new Uri(RdfNamespaces.Dcat + "distribution"));
 
+        var deprecated = DeprecatedDistributions(graph);
         var distributions = graph.GetTriplesWithPredicateObject(rdfType, distributionType).Select(t => t.Subject)
             .Concat(graph.GetTriplesWithPredicate(hasDistribution).Select(t => t.Object))
             .Where(n => n is IUriNode or IBlankNode)
+            .Where(n => !deprecated.Contains(n))
             .Distinct()
             .ToList();
 

@@ -1,4 +1,5 @@
 using Bfs.Iop.MetricsV2.Abstractions.Catalogs;
+using Bfs.Iop.MetricsV2.Business.Catalogs;
 using Microsoft.AspNetCore.Mvc;
 using VDS.RDF.Parsing;
 
@@ -13,6 +14,9 @@ public class ScoreCatalogController(ICatalogScorer scorer) : ControllerBase
     [HttpGet("score-catalog/{catalogId:guid}", Name = "score-catalog")]
     [ProducesResponseType<CatalogScoreReport>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(StatusCodes.Status504GatewayTimeout)]
     public async Task<IActionResult> ScoreCatalog(Guid catalogId, CancellationToken cancellationToken)
     {
         if (catalogId == Guid.Empty)
@@ -20,8 +24,22 @@ public class ScoreCatalogController(ICatalogScorer scorer) : ControllerBase
             return Problem(detail: "Catalog id must not be empty.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        var report = await scorer.ScoreAsync(catalogId, cancellationToken);
-        return Ok(report);
+        try
+        {
+            return Ok(await scorer.ScoreAsync(catalogId, cancellationToken));
+        }
+        catch (CatalogNotFoundException ex)
+        {
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status404NotFound);
+        }
+        catch (CatalogSourceException ex)
+        {
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status502BadGateway);
+        }
+        catch (TimeoutException)
+        {
+            return Problem(detail: "Catalog export timed out.", statusCode: StatusCodes.Status504GatewayTimeout);
+        }
     }
 
     [HttpPost("score-catalog", Name = "score-catalog-upload")]

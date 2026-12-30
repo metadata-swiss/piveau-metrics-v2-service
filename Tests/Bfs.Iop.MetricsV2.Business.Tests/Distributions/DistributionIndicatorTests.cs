@@ -35,7 +35,7 @@ internal sealed class DistributionIndicatorTests
     [TestCase("Media type from vocabulary", $"<dcat:mediaType rdf:resource=\"{Iana}text/csv\"/>", 0.25)]
     // Reusability
     [TestCase("License information", "<dct:license rdf:resource=\"https://example.org/licence\"/>", 0.50)]
-    [TestCase("License vocabulary", $"<dct:license rdf:resource=\"{Licence}CC_BY_4_0\"/>", 0.50)]
+    [TestCase("License vocabulary", $"<dct:license rdf:resource=\"{Licence}terms_open\"/>", 0.50)]
     [TestCase("Rights", "<dct:rights rdf:resource=\"https://example.org/rights\"/>", 0.25)]
     [TestCase("Documentation", "<foaf:page rdf:resource=\"https://example.org/docs\"/>", 0.25)]
     [TestCase("Status", "<adms:status rdf:resource=\"http://publications.europa.eu/resource/authority/distribution-status/COMPLETED\"/>", 0.25)]

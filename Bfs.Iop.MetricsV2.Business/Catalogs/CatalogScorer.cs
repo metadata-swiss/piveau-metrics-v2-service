@@ -40,21 +40,56 @@ public sealed class CatalogScorer(
 	{
 		var datasetReport = await new DatasetScorer(datasetVocabularies).ScoreAsync(graph, cancellationToken);
 		var distributionReport = await new DistributionScorer(accessibilityChecker, distributionVocabularies).ScoreAsync(graph, cancellationToken);
-		var dataServiceReport = await new DataServiceScorer(accessibilityChecker, distributionVocabularies).ScoreAsync(graph, cancellationToken);
-
 		var catalog = FindCatalog(graph);
-		var standaloneUris = FindStandaloneDataServices(graph, catalog).Select(ToUri).ToHashSet(StringComparer.Ordinal);
-		var standaloneScores = dataServiceReport.DataServices.Where(s => standaloneUris.Contains(s.DataServiceUri)).ToList();
+		var standalone = FindStandaloneDataServices(graph, catalog);
+		var standaloneUris = standalone.Select(ToUri).ToHashSet(StringComparer.Ordinal);
+		var deprecated = DistributionScorer.DeprecatedDistributions(graph);
+		var distribution = graph.CreateUriNode(new Uri(RdfNamespaces.Dcat + "distribution"));
+		var accessService = graph.CreateUriNode(new Uri(RdfNamespaces.Dcat + "accessService"));
+		var links = graph.GetTriplesWithPredicate(distribution)
+			.Where(t => t.Object is IUriNode or IBlankNode)
+			.ToLookup(t => ToUri(t.Subject), t => ToUri(t.Object));
+		var embedded = graph.GetTriplesWithPredicate(accessService)
+			.Where(t => !deprecated.Contains(t.Subject) && t.Object is IUriNode or IBlankNode)
+			.ToLookup(t => ToUri(t.Subject), t => t.Object);
 
-		var scores = datasetReport.Datasets.Select(d => d.Score)
-			.Concat(standaloneScores.Select(s => s.Score))
-			.ToList();
+		var serviceNodes = standalone.Concat(embedded.SelectMany(group => group)).Distinct().ToList();
+		var dataServiceReport = await new DataServiceScorer(accessibilityChecker, distributionVocabularies)
+			.ScoreAsync(graph, serviceNodes, cancellationToken);
+		var serviceScores = dataServiceReport.DataServices.ToDictionary(s => s.DataServiceUri, s => s.Score);
+		var distributionScores = distributionReport.Distributions.ToDictionary(d => d.DistributionUri, d => d.Score);
+
+		var scores = standaloneUris.Select(uri => serviceScores[uri]).ToList();
+		var includedDatasets = new List<DatasetScore>();
+		foreach (var dataset in datasetReport.Datasets)
+		{
+			var active = links[dataset.DatasetUri].Where(distributionScores.ContainsKey).Distinct().ToList();
+			if (active.Count == 0 && links.Contains(dataset.DatasetUri))
+			{
+				continue; // All linked distributions are deprecated.
+			}
+
+			includedDatasets.Add(dataset);
+			var groups = new List<double> { dataset.Score };
+			if (active.Count > 0)
+			{
+				groups.Add(active.Average(uri => distributionScores[uri]));
+				var services = active.SelectMany(uri => embedded[uri]).Distinct().ToList();
+				if (services.Count > 0)
+				{
+					groups.Add(services.Average(node => serviceScores[ToUri(node)]));
+				}
+			}
+
+			scores.Add(groups.Average());
+		}
+
 		var score = scores.Count == 0 ? 0 : Math.Round(scores.Average(), 4);
 
 		var coverage = new CatalogCoverage(
 			MetricCoverageCalculator.Calculate(
 				DatasetRules.All.Select(r => new MetricDescriptor(r.Dimension, r.Indicator, r.Property)).ToList(),
-				datasetReport.Datasets.Select(d => (IReadOnlyList<bool>)d.Results.Select(r => r.Passed).ToList()).ToList()),
+				includedDatasets.Select(d => (IReadOnlyList<bool>)d.Results.Select(r => r.Passed).ToList()).ToList()),
 			MetricCoverageCalculator.Calculate(
 				DistributionRules.All.Select(r => new MetricDescriptor(r.Dimension, r.Indicator, r.Property)).ToList(),
 				distributionReport.Distributions.Select(d => (IReadOnlyList<bool>)d.Results.Select(r => r.Passed).ToList()).ToList()),
@@ -66,8 +101,8 @@ public sealed class CatalogScorer(
 			catalog is null ? null : ToUri(catalog),
 			score,
 			DatasetRules.MaxScore,
-			datasetReport.DatasetCount,
-			standaloneScores.Count,
+			includedDatasets.Count,
+			standaloneUris.Count,
 			distributionReport.DistributionCount,
 			dataServiceReport.DataServiceCount,
 			coverage);
